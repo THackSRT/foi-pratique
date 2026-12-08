@@ -1,3 +1,4 @@
+import type { FaithAssessment } from '../domain/faithTypes';
 import type { DayLog, UserSettings, WeeklyReview } from '../domain/types';
 import type { ProgressRepository } from './repository';
 
@@ -11,9 +12,10 @@ interface LocalState {
   settings: UserSettings | null;
   dayLogs: Record<string, DayLog>;
   reviews: Record<string, WeeklyReview>;
+  assessments: Record<string, FaithAssessment>;
 }
 
-const EMPTY: LocalState = { settings: null, dayLogs: {}, reviews: {} };
+const EMPTY: LocalState = { settings: null, dayLogs: {}, reviews: {}, assessments: {} };
 
 /** Mémoire de secours quand le stockage du navigateur est indisponible. */
 class MemoryStore implements KeyValueStore {
@@ -94,5 +96,16 @@ export class LocalRepository implements ProgressRepository {
   async saveWeeklyReview(review: WeeklyReview) {
     const state = this.read();
     this.write({ ...state, reviews: { ...state.reviews, [review.weekStart]: review } });
+  }
+
+  async listAssessments() {
+    return Object.values(this.read().assessments).sort(
+      (a, b) => a.date.localeCompare(b.date) || a.updatedAt.localeCompare(b.updatedAt),
+    );
+  }
+
+  async saveAssessment(assessment: FaithAssessment) {
+    const state = this.read();
+    this.write({ ...state, assessments: { ...state.assessments, [assessment.id]: assessment } });
   }
 }

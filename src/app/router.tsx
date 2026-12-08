@@ -1,9 +1,14 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter } from 'react-router-dom';
 import { AppLayout } from './layout/AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
-/** Chaque page est chargée à la demande (découpage du code par route). */
-export const router = createBrowserRouter([
+/**
+ * Chaque page est chargée à la demande (découpage du code par route).
+ * VITE_ROUTER=hash utilise les adresses en #, pour un hébergement sans réécriture d'URL.
+ */
+const createRouter = import.meta.env.VITE_ROUTER === 'hash' ? createHashRouter : createBrowserRouter;
+
+export const router = createRouter([
   {
     path: '/',
     element: <AppLayout />,
@@ -19,6 +24,10 @@ export const router = createBrowserRouter([
       {
         path: 'parcours',
         lazy: async () => ({ Component: (await import('../features/tracking/pages/RoadmapPage')).RoadmapPage }),
+      },
+      {
+        path: 'degres',
+        lazy: async () => ({ Component: (await import('../features/faith-degrees/FaithDegreesPage')).FaithDegreesPage }),
       },
       {
         path: 'adhkar',

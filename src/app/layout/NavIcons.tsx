@@ -32,6 +32,14 @@ export const RoadmapIcon = () => (
   </svg>
 );
 
+export const FaithIcon = () => (
+  <svg {...common}>
+    <path d="M12 21v-8" />
+    <path d="M12 13c-4 0-6-2.5-6-5.5S8.5 3 12 3s6 1.5 6 4.5S16 13 12 13z" />
+    <path d="M12 9l-2.5-2M12 10l2.5-2" />
+  </svg>
+);
+
 export const AdhkarIcon = () => (
   <svg {...common}>
     <circle cx="12" cy="5" r="2" />

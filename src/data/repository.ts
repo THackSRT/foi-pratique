@@ -1,3 +1,4 @@
+import type { FaithAssessment } from '../domain/faithTypes';
 import type { DayLog, UserSettings, WeeklyReview } from '../domain/types';
 
 /**
@@ -15,6 +16,10 @@ export interface ProgressRepository {
 
   getWeeklyReview(weekStart: string): Promise<WeeklyReview | null>;
   saveWeeklyReview(review: WeeklyReview): Promise<void>;
+
+  /** Évaluations « Mon degré de foi », de la plus ancienne à la plus récente. */
+  listAssessments(): Promise<FaithAssessment[]>;
+  saveAssessment(assessment: FaithAssessment): Promise<void>;
 }
 
 /** Retourne l'élément le plus récent selon `updatedAt` (stratégie « dernier écrit gagne »). */

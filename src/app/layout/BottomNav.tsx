@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { AdhkarIcon, BookIcon, RoadmapIcon, TodayIcon, WeekIcon } from './NavIcons';
+import { AdhkarIcon, BookIcon, FaithIcon, RoadmapIcon, TodayIcon, WeekIcon } from './NavIcons';
 
 const ITEMS: { to: string; label: string; icon: ReactNode }[] = [
   { to: '/', label: 'Aujourd’hui', icon: <TodayIcon /> },
   { to: '/semaine', label: 'Semaine', icon: <WeekIcon /> },
   { to: '/parcours', label: 'Parcours', icon: <RoadmapIcon /> },
+  { to: '/degres', label: 'Ma foi', icon: <FaithIcon /> },
   { to: '/adhkar', label: 'Adhkār', icon: <AdhkarIcon /> },
   { to: '/bibliotheque', label: 'Livres', icon: <BookIcon /> },
 ];

@@ -1,4 +1,5 @@
 import { Card, PageHeader } from '../../shared/ui';
+import { InstallCard } from '../install/InstallCard';
 import { AccountCard } from './components/AccountCard';
 import { PhaseSelector } from './components/PhaseSelector';
 import { useSettings } from './useSettings';
@@ -18,6 +19,8 @@ export function SettingsPage() {
         </p>
         <PhaseSelector value={settings.phase} onChange={(p) => void setPhase(p)} />
       </Card>
+
+      <InstallCard />
 
       <AccountCard />
 

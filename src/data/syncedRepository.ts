@@ -1,3 +1,4 @@
+import type { FaithAssessment } from '../domain/faithTypes';
 import type { DayLog, UserSettings, WeeklyReview } from '../domain/types';
 import { newest, type ProgressRepository } from './repository';
 
@@ -100,5 +101,31 @@ export class SyncedRepository implements ProgressRepository {
   async saveWeeklyReview(review: WeeklyReview) {
     await this.local.saveWeeklyReview(review);
     await this.tryRemote(() => this.remote.saveWeeklyReview(review));
+  }
+
+  async listAssessments() {
+    const [localList, remoteList] = await Promise.all([
+      this.local.listAssessments(),
+      this.tryRemote(() => this.remote.listAssessments()),
+    ]);
+    const merged = new Map<string, FaithAssessment>(localList.map((a) => [a.id, a]));
+    for (const a of remoteList ?? []) {
+      const best = newest(merged.get(a.id) ?? null, a);
+      if (best) merged.set(a.id, best);
+    }
+    if (remoteList) {
+      const remoteById = new Map(remoteList.map((a) => [a.id, a]));
+      for (const a of merged.values()) {
+        const r = remoteById.get(a.id);
+        if (!r || a.updatedAt > r.updatedAt) await this.tryRemote(() => this.remote.saveAssessment(a));
+        else if (r === a) await this.local.saveAssessment(a);
+      }
+    }
+    return [...merged.values()].sort((a, b) => a.date.localeCompare(b.date) || a.updatedAt.localeCompare(b.updatedAt));
+  }
+
+  async saveAssessment(assessment: FaithAssessment) {
+    await this.local.saveAssessment(assessment);
+    await this.tryRemote(() => this.remote.saveAssessment(assessment));
   }
 }

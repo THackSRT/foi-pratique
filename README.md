@@ -2,8 +2,11 @@
 
 Application web pour suivre une feuille de route spirituelle en quatre phases
 (Fondations, Consolidation, Approfondissement, Vers l’iḥsān) : grille du jour,
-bilan de la semaine, indicateurs de passage de phase, adhkār avec compteur et
-bibliothèque de livres.
+bilan de la semaine, indicateurs de passage de phase, auto-évaluation sur les
+77 branches de la foi, adhkār avec compteur et bibliothèque de livres.
+
+L’application est **installable** (PWA) sur téléphone et ordinateur, et
+fonctionne hors ligne.
 
 Les pratiques et les formules viennent du Coran et des recueils de hadiths, avec
 leurs références. L’application ne remplace pas un professeur qualifié.
@@ -27,6 +30,7 @@ Sans configuration, les données restent dans le navigateur (mode invité).
 | `npm test`          | Tests unitaires (Vitest)               |
 | `npm run lint`      | Analyse statique (oxlint)              |
 | `npm run typecheck` | Vérification TypeScript                |
+| `npm run build:artifact` | Build en adresses `#`, sans PWA, pour un hébergement de test |
 
 ## Architecture
 
@@ -49,6 +53,8 @@ src/
 ├── features/            Une fonctionnalité = ses pages, composants, hooks et styles
 │   ├── auth/                Connexion par lien e-mail
 │   ├── tracking/            Journée, semaine, parcours
+│   ├── faith-degrees/       Mon degré de foi (77 branches)
+│   ├── install/             Installation de l’application (PWA)
 │   ├── adhkar/              Formules et compteur
 │   ├── library/             Bibliothèque
 │   └── settings/            Phase en cours, compte
@@ -74,8 +80,9 @@ Choix principaux :
 ## Activer la synchronisation (Supabase)
 
 1. Créer un projet gratuit sur [supabase.com](https://supabase.com).
-2. Dans **SQL Editor**, exécuter `supabase/migrations/0001_init.sql` (tables et
-   politiques de sécurité : chaque utilisateur ne voit que ses données).
+2. Dans **SQL Editor**, exécuter dans l’ordre les fichiers de
+   `supabase/migrations/` (`0001_init.sql`, puis `0002_faith_assessments.sql`) :
+   tables et politiques de sécurité (chaque utilisateur ne voit que ses données).
 3. Dans **Authentication → URL Configuration**, ajouter l’adresse du site
    (par exemple `https://foi-pratique.vercel.app`) dans *Site URL* et
    *Redirect URLs*.
@@ -92,6 +99,28 @@ dossier de sortie `dist`, et ajouter les deux variables `VITE_SUPABASE_*`.
 L’application utilise des routes côté client : configurer la réécriture de toutes
 les routes vers `index.html` (fichiers `vercel.json` et `public/_redirects`
 fournis).
+
+## Installer l’application (PWA)
+
+Une fois le site déployé en HTTPS (Vercel, Netlify) :
+
+- **Android (Chrome)** : menu ⋮ → « Installer l’application », ou le bouton
+  « Installer » dans **Réglages** ;
+- **iPhone / iPad (Safari)** : bouton Partager → « Sur l’écran d’accueil » ;
+- **Ordinateur (Chrome, Edge)** : icône d’installation dans la barre d’adresse.
+
+Le service worker (vite-plugin-pwa) met toute l’application en cache : elle
+s’ouvre hors ligne, et les données sont synchronisées au retour du réseau.
+
+## Mon degré de foi
+
+Auto-évaluation sur les 77 branches de la foi, dans l’ordre d’al-Bayhaqī
+(*Shuʿab al-Īmān*). Chaque branche a une explication, une référence et une
+question ; la réponse va de « pas encore » à « bien ancré ». Les branches 26 à 30
+et 59 (combat, frontières, butin, esclavage) ne sont pas évaluées
+individuellement. Le regroupement en quatre thèmes est un choix de
+présentation de l’application. L’outil sert à progresser : il ne mesure pas la
+foi, que seul Allah connaît.
 
 ## Contenu à vérifier
 

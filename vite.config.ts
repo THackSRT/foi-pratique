@@ -1,9 +1,43 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// La version publiée comme page de test (VITE_ROUTER=hash) tourne dans un cadre
+// qui refuse les service workers : l'installation n'y est donc pas activée.
+const isArtifactBuild = process.env.VITE_ROUTER === 'hash';
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      disable: isArtifactBuild,
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      manifest: {
+        name: 'Foi & pratique',
+        short_name: 'Foi & pratique',
+        description: 'Suivre sa feuille de route spirituelle : prières, Coran, adhkār, étude et les 77 branches de la foi.',
+        lang: 'fr',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#faf7f0',
+        theme_color: '#1f5e4b',
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Toute l'application est mise en cache : elle fonctionne hors ligne.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallback: '/index.html',
+      },
+    }),
+  ],
   build: {
     rolldownOptions: {
       output: {

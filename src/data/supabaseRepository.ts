@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { FaithAssessment } from '../domain/faithTypes';
 import type { DayLog, PhaseId, UserSettings, WeeklyReview } from '../domain/types';
 import type { ProgressRepository } from './repository';
 
@@ -24,6 +25,23 @@ interface ReviewRow {
   repair: string;
   updated_at: string;
 }
+
+interface AssessmentRow {
+  user_id: string;
+  id: string;
+  date: string;
+  ratings: FaithAssessment['ratings'];
+  completed: boolean;
+  updated_at: string;
+}
+
+const toAssessment = (r: AssessmentRow): FaithAssessment => ({
+  id: r.id,
+  date: r.date,
+  ratings: r.ratings ?? {},
+  completed: r.completed,
+  updatedAt: r.updated_at,
+});
 
 const toSettings = (r: SettingsRow): UserSettings => ({
   phase: r.phase as PhaseId,
@@ -127,6 +145,28 @@ export class SupabaseRepository implements ProgressRepository {
       fragile: r.fragile,
       repair: r.repair,
       updated_at: r.updatedAt,
+    });
+    if (error) throw error;
+  }
+
+  async listAssessments() {
+    const { data, error } = await this.client
+      .from('faith_assessments')
+      .select('*')
+      .eq('user_id', this.userId)
+      .order('date');
+    if (error) throw error;
+    return (data as AssessmentRow[]).map(toAssessment);
+  }
+
+  async saveAssessment(a: FaithAssessment) {
+    const { error } = await this.client.from('faith_assessments').upsert({
+      user_id: this.userId,
+      id: a.id,
+      date: a.date,
+      ratings: a.ratings,
+      completed: a.completed,
+      updated_at: a.updatedAt,
     });
     if (error) throw error;
   }

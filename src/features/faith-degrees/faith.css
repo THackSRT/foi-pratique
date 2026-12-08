@@ -1,0 +1,236 @@
+.faith-intro__warning {
+  margin-bottom: 0;
+  padding: var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--c-gold-100);
+  font-size: var(--fs-sm);
+}
+
+.faith-progress {
+  margin-bottom: var(--sp-4);
+}
+
+.faith-progress__head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+/* ---------- Thèmes ---------- */
+.theme {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: var(--sp-3);
+}
+
+.theme__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.theme__summary::-webkit-details-marker {
+  display: none;
+}
+
+.theme__summary strong {
+  display: block;
+  color: var(--c-green-900);
+}
+
+.theme__range {
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.theme__body {
+  padding: 0 var(--sp-4) var(--sp-4);
+}
+
+/* ---------- Branche ---------- */
+.branch {
+  padding: var(--sp-4) 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.branch.is-muted {
+  opacity: 0.8;
+}
+
+.branch__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.branch__num {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c-green-100);
+  color: var(--c-green-700);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.branch__title {
+  font-size: var(--fs-md);
+  padding-top: 5px;
+}
+
+.branch__text {
+  margin: var(--sp-2) 0 var(--sp-1);
+}
+
+.branch__ref {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.branch__question {
+  margin: 0 0 var(--sp-2);
+  font-weight: 600;
+  color: var(--c-green-900);
+}
+
+/* ---------- Échelle ---------- */
+.rating {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rating__opt {
+  min-height: 40px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-line);
+  background: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rating__opt--na {
+  grid-column: 1 / -1;
+  min-height: 32px;
+  color: var(--c-muted);
+}
+
+.rating__opt.is-on {
+  color: #fff;
+  border-color: transparent;
+}
+
+.rating__opt--0.is-on {
+  background: var(--c-red-600);
+}
+
+.rating__opt--1.is-on {
+  background: var(--c-gold-600);
+}
+
+.rating__opt--2.is-on {
+  background: var(--c-green-500);
+}
+
+.rating__opt--3.is-on {
+  background: var(--c-green-900);
+}
+
+.rating__opt--na.is-on {
+  background: var(--c-muted);
+}
+
+/* ---------- Fin et résultats ---------- */
+.faith-finish {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  margin: var(--sp-4) 0;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.result__date {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.result__label {
+  margin: var(--sp-1) 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--c-green-900);
+}
+
+.theme-scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.theme-scores__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-1);
+}
+
+.weak-list {
+  margin: 0 0 var(--sp-3);
+  padding-left: 1.3em;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.history__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.history__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c-green-100);
+  overflow: hidden;
+}
+
+.history__bar span {
+  display: block;
+  height: 100%;
+  background: var(--c-green-500);
+}
+
+.history__value {
+  text-align: right;
+  font-weight: 700;
+}

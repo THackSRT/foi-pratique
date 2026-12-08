@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { FaithAssessment } from '../domain/faithTypes';
 import type { DayLog } from '../domain/types';
 import { LocalRepository, type KeyValueStore } from './localRepository';
 import { SyncedRepository } from './syncedRepository';
@@ -70,5 +71,34 @@ describe('SyncedRepository', () => {
     await synced.saveDayLog(log('2026-12-08', '2026-12-08T10:00:00Z', 5));
     expect((await local.getDayLog('2026-12-08'))?.values.prieres).toBe(5);
     expect(statuses).toContain('error');
+  });
+});
+
+const assessment = (id: string, updatedAt: string, rating: 0 | 1 | 2 | 3): FaithAssessment => ({
+  id,
+  date: '2026-12-08',
+  ratings: { 1: rating },
+  completed: false,
+  updatedAt,
+});
+
+describe('évaluations « Mon degré de foi »', () => {
+  it('sont enregistrées et relues localement', async () => {
+    const repo = new LocalRepository('t', new FakeStore());
+    await repo.saveAssessment(assessment('a', '2026-12-08T10:00:00Z', 2));
+    expect(await repo.listAssessments()).toHaveLength(1);
+  });
+
+  it('se fusionnent entre le local et le serveur en gardant la plus récente', async () => {
+    const local = new LocalRepository('l', new FakeStore());
+    const remote = new LocalRepository('r', new FakeStore());
+    await local.saveAssessment(assessment('a', '2026-12-08T10:00:00Z', 1));
+    await remote.saveAssessment(assessment('a', '2026-12-08T11:00:00Z', 3));
+    await remote.saveAssessment(assessment('b', '2026-12-08T09:00:00Z', 0));
+
+    const list = await new SyncedRepository(local, remote).listAssessments();
+    expect(list).toHaveLength(2);
+    expect(list.find((a) => a.id === 'a')?.ratings[1]).toBe(3);
+    expect(await local.listAssessments()).toHaveLength(2);
   });
 });

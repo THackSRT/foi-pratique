@@ -50,7 +50,7 @@
   z-index: 10;
   height: var(--nav-height);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: var(--c-surface);
   border-top: 1px solid var(--c-line);
   padding-bottom: env(safe-area-inset-bottom);
@@ -61,7 +61,7 @@
   place-items: center;
   align-content: center;
   gap: 2px;
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 600;
   color: var(--c-muted);
   text-decoration: none;
