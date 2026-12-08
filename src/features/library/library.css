@@ -1,0 +1,32 @@
+.book__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+
+.book__title {
+  font-size: var(--fs-lg);
+}
+
+.book__author {
+  margin: var(--sp-1) 0 var(--sp-2);
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+.book__desc {
+  margin: 0 0 var(--sp-3);
+}
+
+.book__links {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+}
+
+.book__purchase {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}

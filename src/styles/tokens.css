@@ -1,0 +1,38 @@
+:root {
+  /* Couleurs */
+  --c-green-900: #123c30;
+  --c-green-700: #1f5e4b;
+  --c-green-500: #2f7d64;
+  --c-green-100: #e8f1ec;
+  --c-gold-600: #a8862f;
+  --c-gold-100: #fbf5e6;
+  --c-red-600: #8e2f2f;
+  --c-red-100: #f8ecec;
+  --c-ink: #1f2522;
+  --c-muted: #5d6662;
+  --c-line: #e3e0d8;
+  --c-bg: #faf7f0;
+  --c-surface: #ffffff;
+
+  /* Typographie */
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.88rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.2rem;
+  --fs-xl: 1.6rem;
+
+  /* Espacements et formes */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgb(18 60 48 / 6%), 0 4px 14px rgb(18 60 48 / 6%);
+  --nav-height: 64px;
+  --content-max: 720px;
+}

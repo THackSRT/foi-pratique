@@ -1,0 +1,80 @@
+.dhikr__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.dhikr__title {
+  font-size: var(--fs-md);
+}
+
+.dhikr__translit {
+  font-style: italic;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+  margin: 0 0 var(--sp-2);
+}
+
+.dhikr__translation {
+  margin: 0 0 var(--sp-2);
+}
+
+.dhikr__merit {
+  margin: 0 0 var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--c-gold-100);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+
+.dhikr__ref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+  border-top: 1px solid var(--c-line);
+  padding-top: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin: var(--sp-3) 0;
+}
+
+.counter__tap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid var(--c-green-500);
+  background: var(--c-green-100);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.counter__tap:active {
+  transform: scale(0.97);
+}
+
+.counter__tap.is-done {
+  background: var(--c-green-500);
+  color: #fff;
+}
+
+.counter__value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.counter__target {
+  font-size: var(--fs-xs);
+}

@@ -1,0 +1,280 @@
+/* ---------- Navigation entre les jours ---------- */
+.day-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.day-nav__btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.day-nav__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.day-nav__label {
+  text-align: center;
+  font-weight: 700;
+  color: var(--c-green-900);
+}
+
+.day-nav__today {
+  display: block;
+  margin: 2px auto 0;
+  border: 0;
+  background: none;
+  color: var(--c-green-700);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Résumé du jour ---------- */
+.today-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+.today-summary__hint {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.muted {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Pratiques ---------- */
+.practice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.practice:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.practice__check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  cursor: pointer;
+}
+
+.practice__check input {
+  position: absolute;
+  opacity: 0;
+}
+
+.practice__box {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--c-green-500);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease;
+}
+
+.practice__check input:checked + .practice__box {
+  background: var(--c-green-500);
+}
+
+.practice__check input:checked + .practice__box::after {
+  content: '✓';
+  color: #fff;
+  font-weight: 700;
+}
+
+.practice__check input:focus-visible + .practice__box {
+  outline: 3px solid var(--c-gold-600);
+  outline-offset: 2px;
+}
+
+.practice__text {
+  display: grid;
+}
+
+.practice__label {
+  font-weight: 600;
+}
+
+.practice__ref {
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.stepper {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.stepper__dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--c-green-500);
+  background: #fff;
+  color: var(--c-green-700);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stepper__dot.is-on {
+  background: var(--c-green-500);
+  color: #fff;
+}
+
+/* ---------- Grille de la semaine ---------- */
+.week-grid {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  overflow-x: auto;
+}
+
+.week-grid__row {
+  display: grid;
+  grid-template-columns: minmax(92px, 1fr) repeat(7, 28px);
+  align-items: center;
+  gap: 3px;
+}
+
+.week-grid__head {
+  font-weight: 700;
+  color: var(--c-muted);
+  font-size: var(--fs-xs);
+  text-transform: capitalize;
+}
+
+.week-grid__label {
+  padding: 4px 0;
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+}
+
+.week-grid__day {
+  text-align: center;
+}
+
+.week-grid__cell {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.week-grid__cell.is-done {
+  background: var(--c-green-500);
+  color: #fff;
+}
+
+.week-grid__cell.is-partial {
+  background: var(--c-gold-100);
+  color: var(--c-gold-600);
+}
+
+.week-grid__cell.is-missed {
+  background: var(--c-red-100);
+  color: var(--c-red-600);
+}
+
+.week-grid__cell.is-na,
+.week-grid__cell.is-future {
+  background: transparent;
+}
+
+.legend {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.legend .week-grid__cell {
+  width: 22px;
+  height: 20px;
+}
+
+.saved-hint {
+  margin-left: var(--sp-3);
+  color: var(--c-green-700);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Parcours ---------- */
+.plain-list {
+  margin: 0 0 var(--sp-2);
+  padding-left: 1.2em;
+}
+
+.plain-list li + li {
+  margin-top: var(--sp-1);
+}
+
+.indicators {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.indicator__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-sm);
+}
+
+.readiness {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--c-gold-100);
+  font-size: var(--fs-sm);
+}
+
+.readiness.is-ready {
+  background: var(--c-green-100);
+}
+
+.streak {
+  margin: 0;
+}
+
+.streak strong {
+  font-size: var(--fs-xl);
+  color: var(--c-green-700);
+}

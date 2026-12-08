@@ -1,0 +1,180 @@
+/* ---------- Carte ---------- */
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--sp-4);
+}
+
+.card + .card {
+  margin-top: var(--sp-4);
+}
+
+.card__title {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  margin-bottom: var(--sp-3);
+  color: var(--c-green-900);
+}
+
+/* ---------- En-tête de page ---------- */
+.page-header {
+  margin-bottom: var(--sp-5);
+}
+
+.page-header__eyebrow {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-gold-600);
+}
+
+.page-header__title {
+  font-size: var(--fs-xl);
+  margin-top: var(--sp-1);
+}
+
+.page-header__subtitle {
+  color: var(--c-muted);
+  margin: var(--sp-1) 0 0;
+}
+
+/* ---------- Texte arabe ---------- */
+.arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  text-align: right;
+  font-size: 1.45rem;
+  line-height: 2.1;
+  color: var(--c-green-900);
+}
+
+/* ---------- Badge ---------- */
+.badge {
+  display: inline-block;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--c-green-100);
+  color: var(--c-green-700);
+}
+
+.badge--gold {
+  background: var(--c-gold-100);
+  color: var(--c-gold-600);
+}
+
+.badge--red {
+  background: var(--c-red-100);
+  color: var(--c-red-600);
+}
+
+/* ---------- Bouton ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-green-700);
+  background: var(--c-green-700);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--c-green-700);
+}
+
+/* ---------- Anneau de progression ---------- */
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.ring__label {
+  position: absolute;
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  color: var(--c-green-900);
+}
+
+/* ---------- Barre de progression ---------- */
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c-green-100);
+  overflow: hidden;
+}
+
+.bar__fill {
+  height: 100%;
+  background: var(--c-green-500);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Champs ---------- */
+.field {
+  display: grid;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-3);
+}
+
+.field__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
+.field__input {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+textarea.field__input {
+  min-height: 72px;
+  resize: vertical;
+}
+
+/* ---------- Onglets ---------- */
+.tabs {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+  overflow-x: auto;
+}
+
+.tabs__tab {
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--sp-4);
+  border-radius: 999px;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs__tab.is-active {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+  color: #fff;
+}
+
