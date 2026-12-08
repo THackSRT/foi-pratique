@@ -32,11 +32,15 @@ export const RoadmapIcon = () => (
   </svg>
 );
 
+/** Arbre : les branches de la foi. */
 export const FaithIcon = () => (
   <svg {...common}>
-    <path d="M12 21v-8" />
-    <path d="M12 13c-4 0-6-2.5-6-5.5S8.5 3 12 3s6 1.5 6 4.5S16 13 12 13z" />
-    <path d="M12 9l-2.5-2M12 10l2.5-2" />
+    <path d="M12 21V11" />
+    <path d="M12 15l-4-3M12 13l4-3" />
+    <circle cx="12" cy="6" r="3" />
+    <circle cx="6.5" cy="10" r="2.5" />
+    <circle cx="17.5" cy="8.5" r="2.5" />
+    <path d="M8 21h8" />
   </svg>
 );
 
