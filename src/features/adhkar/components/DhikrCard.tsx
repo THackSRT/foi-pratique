@@ -1,13 +1,25 @@
+import { DHIKR_CATEGORIES } from '../../../content/adhkar';
 import type { Dhikr } from '../../../domain/types';
 import { ArabicText } from '../../../shared/ui';
 import { DhikrCounter } from './DhikrCounter';
 
-export function DhikrCard({ dhikr }: { dhikr: Dhikr }) {
+interface Props {
+  dhikr: Dhikr;
+  /** Affiche la catégorie (utile dans les résultats de recherche). */
+  showCategory?: boolean;
+}
+
+export function DhikrCard({ dhikr, showCategory = false }: Props) {
+  const category = showCategory ? DHIKR_CATEGORIES.find((c) => c.id === dhikr.category)?.label : undefined;
+  const context = [category, dhikr.occasion].filter(Boolean).join(' · ');
   const repeat = dhikr.countLabel ?? (dhikr.count && dhikr.count > 1 ? `×${dhikr.count}` : '×1');
   return (
     <article className="card dhikr">
       <header className="dhikr__head">
-        <h2 className="dhikr__title">{dhikr.title}</h2>
+        <div>
+          {context && <p className="dhikr__occasion">{context}</p>}
+          <h2 className="dhikr__title">{dhikr.title}</h2>
+        </div>
         <span className="badge">{repeat}</span>
       </header>
 

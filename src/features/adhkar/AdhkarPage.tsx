@@ -1,42 +1,76 @@
-import { useState } from 'react';
-import { ADHKAR, DHIKR_CATEGORIES } from '../../content/adhkar';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ADHKAR, DHIKR_CATEGORIES, isDhikrCategory } from '../../content/adhkar';
+import { searchAdhkar } from '../../domain/adhkarSearch';
 import type { DhikrCategory } from '../../domain/types';
 import { PageHeader } from '../../shared/ui';
 import { DhikrCard } from './components/DhikrCard';
+import { SearchField } from './components/SearchField';
 import './adhkar.css';
 
+const DEFAULT_CATEGORY: DhikrCategory = 'apres-priere';
+
 export function AdhkarPage() {
-  const [category, setCategory] = useState<DhikrCategory>('apres-priere');
+  // La catégorie vit dans l'adresse (#/adhkar?cat=matin-soir) : une notification peut ouvrir la bonne.
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('cat');
+  const category = isDhikrCategory(raw) ? raw : DEFAULT_CATEGORY;
+  const [query, setQuery] = useState('');
+
+  const results = useMemo(() => searchAdhkar(ADHKAR, query), [query]);
+  const searching = query.trim().length > 0;
   const items = ADHKAR.filter((d) => d.category === category);
+
+  const selectCategory = (id: DhikrCategory) => {
+    setQuery('');
+    setParams({ cat: id }, { replace: true });
+  };
 
   return (
     <>
       <PageHeader
         eyebrow="Évocations"
         title="Adhkār et invocations"
-        subtitle="Formules authentiques, avec leur sens et leur référence. Les traductions sont des traductions de sens."
+        subtitle={`${ADHKAR.length} formules authentiques, avec leur sens et leur référence. Les traductions sont des traductions de sens.`}
       />
 
-      <div className="tabs" role="tablist" aria-label="Catégories">
-        {DHIKR_CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            role="tab"
-            aria-selected={category === c.id}
-            className={`tabs__tab ${category === c.id ? 'is-active' : ''}`}
-            onClick={() => setCategory(c.id)}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+      <SearchField value={query} onChange={setQuery} />
 
-      <div role="tabpanel">
-        {items.map((d) => (
-          <DhikrCard key={d.id} dhikr={d} />
-        ))}
-      </div>
+      {searching ? (
+        <section aria-live="polite">
+          <p className="muted adhkar__count">
+            {results.length === 0
+              ? 'Aucune formule ne correspond. Essaie un autre mot : « maison », « pluie », « colère »…'
+              : `${results.length} formule${results.length > 1 ? 's' : ''}`}
+          </p>
+          {results.map((d) => (
+            <DhikrCard key={d.id} dhikr={d} showCategory />
+          ))}
+        </section>
+      ) : (
+        <>
+          <div className="tabs" role="tablist" aria-label="Catégories">
+            {DHIKR_CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={category === c.id}
+                className={`tabs__tab ${category === c.id ? 'is-active' : ''}`}
+                onClick={() => selectCategory(c.id)}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+
+          <div role="tabpanel">
+            {items.map((d) => (
+              <DhikrCard key={d.id} dhikr={d} />
+            ))}
+          </div>
+        </>
+      )}
     </>
   );
 }

@@ -35,6 +35,8 @@ export default defineConfig({
         // Toute l'application est mise en cache : elle fonctionne hors ligne.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        // Gestion du toucher sur les notifications de rappel.
+        importScripts: ['notification-sw.js'],
       },
     }),
   ],

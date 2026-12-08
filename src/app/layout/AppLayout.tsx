@@ -1,9 +1,12 @@
 import { Link, Outlet } from 'react-router-dom';
+import { useReminderScheduler } from '../../features/reminders/hooks/useReminderScheduler';
 import { BottomNav } from './BottomNav';
 import { SettingsIcon } from './NavIcons';
 import './layout.css';
 
 export function AppLayout() {
+  useReminderScheduler();
+
   return (
     <div className="app">
       <header className="topbar">

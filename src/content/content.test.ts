@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADHKAR } from './adhkar';
+import { ADHKAR, DHIKR_CATEGORIES } from './adhkar';
 import { BOOKS } from './books';
 import { PHASES } from './phases';
 import { PRACTICES } from './practices';
@@ -29,6 +29,12 @@ describe('intégrité du contenu', () => {
       expect(d.translation.length, d.id).toBeGreaterThan(0);
       expect(d.reference.length, d.id).toBeGreaterThan(0);
     }
+  });
+
+  it('chaque formule appartient à une catégorie affichée, et chaque catégorie a des formules', () => {
+    const ids = DHIKR_CATEGORIES.map((c) => c.id);
+    for (const d of ADHKAR) expect(ids, d.id).toContain(d.category);
+    for (const id of ids) expect(ADHKAR.some((d) => d.category === id), id).toBe(true);
   });
 
   it('chaque livre propose un lien gratuit ou une référence d’achat', () => {

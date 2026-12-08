@@ -68,11 +68,22 @@ export interface UserSettings {
   updatedAt: string;
 }
 
-export type DhikrCategory = 'apres-priere' | 'matin-soir' | 'invocations';
+export type DhikrCategory =
+  | 'apres-priere'
+  | 'matin-soir'
+  | 'sommeil'
+  | 'ablutions-mosquee'
+  | 'maison-repas'
+  | 'voyage-nature'
+  | 'epreuves'
+  | 'relations'
+  | 'generales';
 
 export interface Dhikr {
   id: string;
   category: DhikrCategory;
+  /** Moment ou circonstance où l'on dit la formule (ex. « En sortant de chez soi »). */
+  occasion?: string;
   title: string;
   arabic: string;
   transliteration?: string;

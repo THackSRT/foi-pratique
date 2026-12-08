@@ -1,4 +1,5 @@
 import type { Dhikr } from '../domain/types';
+import { INVOCATIONS } from './invocations';
 
 /**
  * Formules d'évocation tirées des recueils de hadiths, via « La Citadelle du
@@ -6,7 +7,7 @@ import type { Dhikr } from '../domain/types';
  * des traductions de sens. `toVerify` signale un texte arabe à contrôler sur
  * une édition imprimée.
  */
-export const ADHKAR: Dhikr[] = [
+const BASE_ADHKAR: Dhikr[] = [
   // ---------------- Après la prière ----------------
   {
     id: 'istighfar-salam',
@@ -224,7 +225,8 @@ export const ADHKAR: Dhikr[] = [
   // ---------------- Invocations ----------------
   {
     id: 'apres-wudu',
-    category: 'invocations',
+    occasion: 'Après les ablutions',
+    category: 'ablutions-mosquee',
     title: 'Après les ablutions',
     arabic:
       'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ، وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ',
@@ -237,7 +239,8 @@ export const ADHKAR: Dhikr[] = [
   },
   {
     id: 'apres-adhan',
-    category: 'invocations',
+    occasion: 'Après l’appel à la prière',
+    category: 'ablutions-mosquee',
     title: 'Après l’appel à la prière',
     arabic:
       'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
@@ -250,7 +253,8 @@ export const ADHKAR: Dhikr[] = [
   },
   {
     id: 'muqallib-al-qulub',
-    category: 'invocations',
+    occasion: 'Pour la constance',
+    category: 'generales',
     title: 'Ô Toi qui retournes les cœurs',
     arabic: 'يَا مُقَلِّبَ الْقُلُوبِ، ثَبِّتْ قَلْبِي عَلَى دِينِكَ',
     transliteration: 'Yā muqalliba al-qulūb, thabbit qalbī ʿalā dīnik.',
@@ -259,7 +263,8 @@ export const ADHKAR: Dhikr[] = [
   },
   {
     id: 'istikhara',
-    category: 'invocations',
+    occasion: 'Avant une décision',
+    category: 'generales',
     title: 'La prière de consultation (istikhāra)',
     arabic:
       'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ',
@@ -270,8 +275,21 @@ export const ADHKAR: Dhikr[] = [
   },
 ];
 
+/** Toutes les formules : adhkār réguliers puis invocations par occasion. */
+export const ADHKAR: Dhikr[] = [...BASE_ADHKAR, ...INVOCATIONS];
+
 export const DHIKR_CATEGORIES: { id: Dhikr['category']; label: string }[] = [
   { id: 'apres-priere', label: 'Après la prière' },
   { id: 'matin-soir', label: 'Matin et soir' },
-  { id: 'invocations', label: 'Invocations' },
+  { id: 'sommeil', label: 'Sommeil et réveil' },
+  { id: 'ablutions-mosquee', label: 'Ablutions et mosquée' },
+  { id: 'maison-repas', label: 'Maison et repas' },
+  { id: 'voyage-nature', label: 'Voyage, pluie, vent' },
+  { id: 'epreuves', label: 'Épreuves' },
+  { id: 'relations', label: 'Relations' },
+  { id: 'generales', label: 'Invocations générales' },
 ];
+
+export function isDhikrCategory(value: string | null): value is Dhikr['category'] {
+  return DHIKR_CATEGORIES.some((c) => c.id === value);
+}
