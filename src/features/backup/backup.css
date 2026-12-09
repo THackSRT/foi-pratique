@@ -1,0 +1,27 @@
+.backup__status {
+  font-size: var(--fs-sm);
+  color: var(--c-green-700);
+  font-weight: 600;
+}
+
+.backup__status.is-old {
+  color: var(--c-gold-600);
+}
+
+.backup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.backup__ok {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--c-green-100);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+
+.backup__hint {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+}

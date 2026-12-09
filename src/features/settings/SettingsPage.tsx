@@ -1,4 +1,5 @@
 import { Card, PageHeader } from '../../shared/ui';
+import { BackupCard } from '../backup/BackupCard';
 import { InstallCard } from '../install/InstallCard';
 import { PrayerTimesCard } from '../prayers/components/PrayerTimesCard';
 import { AccountCard } from './components/AccountCard';
@@ -20,6 +21,8 @@ export function SettingsPage() {
         </p>
         <PhaseSelector value={settings.phase} onChange={(p) => void setPhase(p)} />
       </Card>
+
+      <BackupCard />
 
       <PrayerTimesCard />
 

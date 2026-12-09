@@ -45,6 +45,24 @@ export function useDayLog(date: string) {
     [repository],
   );
 
+  // Page fermée, rechargée (mise à jour) ou mise en arrière-plan : on enregistre tout de suite.
+  useEffect(() => {
+    const flush = () => {
+      if (timer.current) {
+        clearTimeout(timer.current);
+        timer.current = null;
+        void repository.saveDayLog(latest.current);
+      }
+    };
+    const onVisibility = () => document.visibilityState === 'hidden' && flush();
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [repository]);
+
   // À la sortie (ou au changement de jour), on enregistre ce qui reste en attente.
   useEffect(
     () => () => {

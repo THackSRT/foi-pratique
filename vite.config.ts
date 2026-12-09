@@ -12,9 +12,15 @@ export default defineConfig({
     react(),
     VitePWA({
       disable: isArtifactBuild,
+      // La nouvelle version prend la main dès qu'elle est téléchargée, et la page se
+      // recharge dessus (voir src/app/pwa/registerServiceWorker.ts) : plus besoin de
+      // réinstaller l'application à chaque mise à jour.
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
+        // Identité stable de l'application installée, indépendante de l'adresse de départ.
+        id: '/',
         name: 'Foi & pratique',
         short_name: 'Foi & pratique',
         description: 'Suivre sa feuille de route spirituelle : prières, Coran, adhkār, étude et les 77 branches de la foi.',
@@ -37,6 +43,10 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // Gestion du toucher sur les notifications de rappel.
         importScripts: ['notification-sw.js'],
+        cleanupOutdatedCaches: true,
+        // La nouvelle version s'active tout de suite et prend la main sur les pages ouvertes.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],
