@@ -239,3 +239,10 @@
 .prayer__steps .prayer-step:first-child {
   border-top: 0;
 }
+
+.today-summary__acts {
+  margin: 2px 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--c-green-700);
+  font-weight: 600;
+}

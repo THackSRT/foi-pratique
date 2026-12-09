@@ -1,4 +1,5 @@
 import type { DayLog, Practice } from '../../../domain/types';
+import { prayerScore } from '../../../domain/prayers';
 import { valueRate } from '../../../domain/progress';
 import { formatWeekdayShort, todayKey, weekday } from '../../../shared/lib/date';
 
@@ -12,6 +13,14 @@ function cellState(practice: Practice, date: string, logs: Map<string, DayLog>):
   if (practice.weekdays && !practice.weekdays.includes(weekday(date))) return 'na';
   if (date > todayKey()) return 'future';
   const rate = valueRate(practice, logs.get(date)?.values[practice.id]);
+  if (rate >= 1) return 'done';
+  if (rate > 0) return 'partial';
+  return 'missed';
+}
+
+type CellState = ReturnType<typeof cellState>;
+
+function rateState(rate: number): CellState {
   if (rate >= 1) return 'done';
   if (rate > 0) return 'partial';
   return 'missed';
@@ -32,6 +41,26 @@ export function WeekGrid({ days, practices, logs }: Props) {
             {formatWeekdayShort(d)}
           </span>
         ))}
+      </div>
+      <div className="week-grid__row is-prayer" role="row">
+        <span role="rowheader" className="week-grid__label">
+          La prière et ses actes
+        </span>
+        {days.map((d) => {
+          const score = prayerScore(logs.get(d)).score;
+          const state = d > todayKey() ? 'future' : rateState(score);
+          return (
+            <span
+              role="cell"
+              key={d}
+              className={`week-grid__cell is-${state}`}
+              aria-label={`Prière et actes, ${d} : ${Math.round(score * 100)} %`}
+              title={`${Math.round(score * 100)} %`}
+            >
+              {state === 'future' ? '' : state === 'done' ? '✓' : state === 'partial' ? `${Math.round(score * 100)}` : '·'}
+            </span>
+          );
+        })}
       </div>
       {practices.map((p) => (
         <div className="week-grid__row" role="row" key={p.id}>

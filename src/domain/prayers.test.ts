@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ADHKAR } from '../content/adhkar';
 import { DEFAULT_PRAYER_SETTINGS, computeTimes, currentPrayer, formatCountdown, nextPrayer } from './prayerTimes';
-import { PRAYERS, derivedPractices, prayerCounts, prayerStatus, statusKey, statusValue, stepKey } from './prayers';
+import { PRACTICES } from '../content/practices';
+import { dayScore } from './progress';
+import { PRAYERS, derivedPractices, prayerCounts, prayerScore, prayerStats, prayerStatus, statusKey, statusValue, stepKey } from './prayers';
 import type { DayLog } from './types';
 
 const dakar = { ...DEFAULT_PRAYER_SETTINGS, latitude: 14.69, longitude: -17.44 };
@@ -69,5 +71,32 @@ describe('suivi des prières', () => {
         expect(ADHKAR.some((d) => d.category === s.text!.category), s.id).toBe(true);
         if (s.text.dhikrId) expect(ADHKAR.find((d) => d.id === s.text!.dhikrId)?.category, s.id).toBe(s.text.category);
       }
+  });
+});
+
+describe('les actes de la prière dans la progression', () => {
+  it('score : 60 % pour les cinq prières, 40 % pour les actes', () => {
+    const all = Object.fromEntries(PRAYERS.map((p) => [statusKey(p.id), statusValue('a-l-heure')]));
+    expect(prayerScore(log(all)).score).toBeCloseTo(0.6);
+    const steps = Object.fromEntries(PRAYERS.flatMap((p) => p.steps.map((s) => [stepKey(p.id, s.id), true])));
+    expect(prayerScore(log({ ...all, ...steps })).score).toBeCloseTo(1);
+    expect(prayerScore(log({ [statusKey('fajr')]: statusValue('en-retard') })).obligatory).toBeCloseTo(0.1);
+  });
+
+  it('le score du jour intègre les actes de la prière à la place des pratiques liées', () => {
+    const practices = PRACTICES.filter((p) => p.phase === 1 && p.frequency === 'daily');
+    const values = Object.fromEntries(practices.map((p) => [p.id, p.kind === 'count' ? p.max! : true]));
+    // Tout coché dans « Pratiques », rien dans « Prières » : 100 %.
+    expect(dayScore(practices, log(values))).toBeCloseTo(1);
+    // Une fois les prières suivies, c'est leur détail qui compte.
+    const withPrayer = { ...values, [statusKey('fajr')]: statusValue('a-l-heure') };
+    expect(dayScore(practices, log(withPrayer))).toBeLessThan(1);
+  });
+
+  it('statistiques sur une période', () => {
+    const logs = new Map([['2026-12-09', log({ [statusKey('fajr')]: statusValue('a-l-heure'), [stepKey('fajr', 'jamaa')]: true })]]);
+    const stats = prayerStats(logs, ['2026-12-09', '2026-12-10']);
+    expect(stats.onTime).toBeCloseTo(1 / 10);
+    expect(stats.steps.find((s) => s.id === 'jamaa')!.rate).toBeCloseTo(1 / 10);
   });
 });

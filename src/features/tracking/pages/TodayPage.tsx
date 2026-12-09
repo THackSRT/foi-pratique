@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getPhase } from '../../../content/phases';
 import { PRACTICES } from '../../../content/practices';
+import { prayerScore } from '../../../domain/prayers';
 import { dayScore, practicesForDay } from '../../../domain/progress';
 import { formatLong, todayKey } from '../../../shared/lib/date';
 import { Card, PageHeader, ProgressRing } from '../../../shared/ui';
@@ -18,6 +20,7 @@ export function TodayPage() {
 
   const practices = useMemo(() => practicesForDay(PRACTICES, settings.phase, date), [settings.phase, date]);
   const score = dayScore(practices, log);
+  const prayer = prayerScore(log);
 
   return (
     <>
@@ -33,6 +36,15 @@ export function TodayPage() {
         <ProgressRing value={score} label={`Journée accomplie à ${Math.round(score * 100)} %`} />
         <div>
           <strong>Ma journée</strong>
+          <p className="today-summary__prayer">
+            {prayer.tracked ? (
+              <>
+                Prière et ses actes : {Math.round(prayer.score * 100)} % ({prayer.acts.done} actes), compris dans la journée.
+              </>
+            ) : (
+              <>Coche tes prières et leurs actes dans <Link to="/">Prières</Link> : ils compteront dans la journée.</>
+            )}
+          </p>
           <p className="today-summary__hint">
             « Les œuvres les plus aimées d’Allah sont les plus constantes, même si elles sont peu nombreuses. »
             <br />

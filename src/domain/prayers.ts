@@ -175,3 +175,96 @@ export function derivedPractices(values: Record<string, PracticeValue>): Record<
     'adhkar-apres-priere': PRAYERS.every((p) => done(p.id, 'adhkar')),
   };
 }
+
+// ---------- Prise en compte dans la progression ----------
+
+/** Poids de chaque état : la prière à l'heure compte pleinement. */
+export const STATUS_WEIGHT: Record<PrayerStatus, number> = {
+  'a-l-heure': 1,
+  'en-retard': 0.5,
+  rattrapee: 0.25,
+  'non-faite': 0,
+};
+
+/** Part des prières obligatoires dans le score ; le reste revient aux actes qui les accompagnent. */
+export const OBLIGATORY_SHARE = 0.6;
+
+/** Pratiques de la feuille de route remplacées par le score des prières quand celles-ci sont suivies. */
+export const PRAYER_PRACTICE_IDS = ['prieres', 'raghiba-fajr', 'sunan', 'witr', 'adhkar-apres-priere'];
+
+export interface PrayerScore {
+  /** Score global de 0 à 1. */
+  score: number;
+  /** Moyenne pondérée des cinq prières obligatoires (0 à 1). */
+  obligatory: number;
+  /** Actes d'adoration cochés autour des prières. */
+  acts: { done: number; total: number };
+  /** Au moins une prière ou un acte a été renseigné ce jour-là. */
+  tracked: boolean;
+}
+
+const TOTAL_STEPS = PRAYERS.reduce((n, p) => n + p.steps.length, 0);
+
+export function prayerScore(log: DayLog | undefined): PrayerScore {
+  if (!log) return { score: 0, obligatory: 0, acts: { done: 0, total: TOTAL_STEPS }, tracked: false };
+  let weights = 0;
+  let acts = 0;
+  for (const p of PRAYERS) {
+    const s = prayerStatus(log, p.id);
+    if (s) weights += STATUS_WEIGHT[s];
+    for (const step of p.steps) if (stepDone(log, p.id, step.id)) acts += 1;
+  }
+  const obligatory = weights / PRAYERS.length;
+  const tracked = Object.keys(log.values).some((k) => k.startsWith('salat.') && log.values[k] !== 0 && log.values[k] !== false);
+  return {
+    score: OBLIGATORY_SHARE * obligatory + (1 - OBLIGATORY_SHARE) * (acts / TOTAL_STEPS),
+    obligatory,
+    acts: { done: acts, total: TOTAL_STEPS },
+    tracked,
+  };
+}
+
+export interface PrayerStats {
+  /** Score moyen des prières sur la période. */
+  score: number;
+  /** Part des prières accomplies à l'heure. */
+  onTime: number;
+  /** Taux de chaque acte, sur les prières où il s'applique. */
+  steps: { id: string; label: string; rate: number }[];
+}
+
+const STEP_LABELS: Record<string, string> = {
+  wudu: 'Invocation après les ablutions',
+  adhan: 'Invocation après l’appel',
+  'sunna-avant': 'Surérogatoires avant',
+  jamaa: 'En groupe',
+  adhkar: 'Formules après la prière',
+  'sunna-apres': 'Surérogatoires après',
+  witr: 'Shafʿ et witr',
+};
+
+/** Statistiques des prières sur une période (un jour non renseigné compte comme non fait). */
+export function prayerStats(logs: Map<string, DayLog>, dates: string[]): PrayerStats {
+  if (dates.length === 0) return { score: 0, onTime: 0, steps: [] };
+  let score = 0;
+  let onTime = 0;
+  const counts = new Map<string, { done: number; total: number }>();
+  for (const date of dates) {
+    const log = logs.get(date);
+    score += prayerScore(log).score;
+    for (const p of PRAYERS) {
+      if (log && prayerStatus(log, p.id) === 'a-l-heure') onTime += 1;
+      for (const step of p.steps) {
+        const c = counts.get(step.id) ?? { done: 0, total: 0 };
+        c.total += 1;
+        if (log && stepDone(log, p.id, step.id)) c.done += 1;
+        counts.set(step.id, c);
+      }
+    }
+  }
+  return {
+    score: score / dates.length,
+    onTime: onTime / (dates.length * PRAYERS.length),
+    steps: [...counts].map(([id, c]) => ({ id, label: STEP_LABELS[id] ?? id, rate: c.done / c.total })),
+  };
+}

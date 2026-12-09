@@ -1,4 +1,5 @@
 import type { DayLog, Phase, PhaseId, Practice, PracticeValue } from './types';
+import { PRAYER_PRACTICE_IDS, prayerScore } from './prayers';
 import { weekday } from '../shared/lib/date';
 
 /** Pratiques actives pour une phase (la feuille de route est cumulative). */
@@ -25,10 +26,19 @@ export function valueRate(practice: Practice, value: PracticeValue | undefined):
   return value === true ? 1 : 0;
 }
 
-/** Score d'une journée (0 à 1) : moyenne des pratiques du jour. */
+/**
+ * Score d'une journée (0 à 1) : moyenne des pratiques du jour.
+ * Quand les prières sont suivies dans la page Prières, les pratiques liées à la
+ * prière (prières à l'heure, surérogatoires, witr, formules) sont remplacées par
+ * le score des prières, qui tient compte de tous les actes qui les accompagnent.
+ * Ce bloc garde le même poids que les pratiques qu'il remplace.
+ */
 export function dayScore(practices: Practice[], log: DayLog | undefined): number {
   if (practices.length === 0) return 0;
-  const total = practices.reduce((sum, p) => sum + valueRate(p, log?.values[p.id]), 0);
+  const prayer = prayerScore(log);
+  const replaced = prayer.tracked ? practices.filter((p) => PRAYER_PRACTICE_IDS.includes(p.id)) : [];
+  const others = practices.filter((p) => !replaced.includes(p));
+  const total = others.reduce((sum, p) => sum + valueRate(p, log?.values[p.id]), 0) + prayer.score * replaced.length;
   return total / practices.length;
 }
 

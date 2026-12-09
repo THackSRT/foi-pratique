@@ -6,6 +6,7 @@ import { evaluateIndicators, practicesForPhase, streak } from '../../../domain/p
 import { addDays, dateRange, todayKey } from '../../../shared/lib/date';
 import { Card, PageHeader, ProgressBar } from '../../../shared/ui';
 import { useSettings } from '../../settings/useSettings';
+import { PrayerStatsCard } from '../components/PrayerStatsCard';
 import { useDayLogs } from '../hooks/useDayLogs';
 import '../tracking.css';
 
@@ -57,6 +58,8 @@ export function RoadmapPage() {
             : 'Ne passe à la phase suivante que lorsque tous les indicateurs sont atteints, quel que soit le temps écoulé.'}
         </p>
       </Card>
+
+      <PrayerStatsCard logs={logs} dates={dates} />
 
       <Card title="Série en cours">
         <p className="streak">

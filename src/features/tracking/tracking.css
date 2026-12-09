@@ -278,3 +278,19 @@
   font-size: var(--fs-xl);
   color: var(--c-green-700);
 }
+
+.week-grid__row.is-prayer .week-grid__label {
+  font-weight: 700;
+  color: var(--c-green-700);
+}
+
+.week-grid__row.is-prayer .week-grid__cell.is-partial {
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.today-summary__prayer {
+  margin: 2px 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--c-green-700);
+}

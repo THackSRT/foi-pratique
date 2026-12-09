@@ -5,6 +5,7 @@ import {
   PRAYERS,
   derivedPractices,
   prayerCounts,
+  prayerScore,
   prayerStatus,
   statusKey,
   statusValue,
@@ -36,6 +37,7 @@ export function PrayersPage() {
   const times = useMemo(() => computeTimes(settings, fromDateKey(date)), [settings, date]);
   const current = isToday && times ? currentPrayer(times, now) : null;
   const { done, onTime } = prayerCounts(log);
+  const score = prayerScore(log);
 
   // Chaque changement met aussi à jour les pratiques de la feuille de route qui en dépendent.
   const write = (patch: Record<string, PracticeValue>) => {
@@ -64,11 +66,14 @@ export function PrayersPage() {
       )}
 
       <Card className="today-summary">
-        <ProgressRing value={done / 5} label={`${done} prières sur 5`} />
+        <ProgressRing value={score.score} label={`Prière et actes : ${Math.round(score.score * 100)} %`} />
         <div>
           <strong>
             {done}/5 prières · {onTime} à l’heure
           </strong>
+          <p className="today-summary__acts">
+            {score.acts.done} acte{score.acts.done > 1 ? 's' : ''} d’adoration sur {score.acts.total} autour des prières
+          </p>
           <p className="today-summary__hint">
             « La première chose sur laquelle le serviteur sera jugé le Jour de la Résurrection est la prière. »
             <br />
@@ -98,8 +103,9 @@ export function PrayersPage() {
 
       <p className="muted prayers__note">
         Surérogatoires d’après le hadith des douze rakʿa (Tirmidhī 415 ; Muslim 728). Chez les malékites, elles sont
-        recommandées sans nombre fixé, sauf les deux rakʿa avant le Fajr. Les cases cochées ici mettent à jour la page
-        Pratiques.
+        recommandées sans nombre fixé, sauf les deux rakʿa avant le Fajr. Le score compte pour 60 % les cinq prières (à
+        l’heure 1, en retard ½, rattrapée ¼) et pour 40 % les actes qui les accompagnent ; il entre dans le score de la
+        journée, de la semaine et du parcours.
       </p>
     </>
   );
