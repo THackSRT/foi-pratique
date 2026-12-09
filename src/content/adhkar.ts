@@ -14,9 +14,9 @@ const BASE_ADHKAR: Dhikr[] = [
     category: 'apres-priere',
     title: 'Demande de pardon et salutation',
     arabic:
-      'أَسْتَغْفِرُ اللَّهَ (ثَلَاثًا)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+      'أَسْتَغْفِرُ اللَّهَ (ثَلَاثًا)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ',
     transliteration:
-      'Astaghfiru-Llāh (×3). Allāhumma anta al-salām wa minka al-salām, tabārakta yā dhā al-jalāli wa al-ikrām.',
+      'Astaghfiru-Llāh (×3). Allāhumma anta al-salām wa minka al-salām, tabārakta dhā al-jalāli wa al-ikrām.',
     translation:
       '« Je demande pardon à Allah (trois fois). Ô Allah, Tu es la Paix et de Toi vient la paix ; béni sois-Tu, ô Détenteur de la majesté et de la générosité. »',
     countLabel: '×3 puis ×1',
@@ -136,21 +136,19 @@ const BASE_ADHKAR: Dhikr[] = [
       'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
     translation:
       '« Nous voici au matin, et la royauté appartient à Allah ; louange à Allah ; nulle divinité sauf Allah, Seul, sans associé ; à Lui la royauté et la louange, et Il est capable de toute chose. Seigneur, je Te demande le bien de ce jour et de ce qui le suit, et je cherche refuge auprès de Toi contre le mal de ce jour et de ce qui le suit. Seigneur, je cherche refuge auprès de Toi contre la paresse et les maux de la vieillesse, contre un châtiment dans le Feu et un châtiment dans la tombe. » Le soir : « amsaynā wa amsā al-mulku li-Llāh… cette nuit ».',
-    reference: 'Muslim 2723',
-    toVerify: true,
+    reference: 'Muslim 2723 (version du soir ; le hadith précise qu’on dit la même chose au matin en remplaçant « soir » par « matin »)',
   },
   {
     id: 'bika-asbahna',
     category: 'matin-soir',
     title: 'Par Toi nous voici au matin',
     arabic:
-      'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',
+      'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ ۝ اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',
     transliteration:
-      'Allāhumma bika aṣbaḥnā, wa bika amsaynā, wa bika naḥyā, wa bika namūt, wa ilayka al-nushūr.',
+      'Matin : Allāhumma bika aṣbaḥnā, wa bika amsaynā, wa bika naḥyā, wa bika namūt, wa ilayka al-nushūr. Soir : Allāhumma bika amsaynā, wa bika naḥyā, wa bika namūt, wa ilayka al-nushūr.',
     translation:
-      '« Ô Allah, c’est par Toi que nous voici au matin et au soir, par Toi que nous vivons et mourons, et vers Toi est la résurrection. »',
-    reference: 'Tirmidhī 3391 (ḥasan) ; Abū Dāwūd 5068',
-    toVerify: true,
+      'Le matin : « Ô Allah, c’est par Toi que nous voici au matin, par Toi que nous voici au soir, par Toi que nous vivons et mourons, et vers Toi est la résurrection. » Le soir : « Ô Allah, c’est par Toi que nous voici au soir, par Toi que nous vivons et mourons, et vers Toi est la résurrection. »',
+    reference: 'Abū Dāwūd 5068 (texte retenu) ; Tirmidhī 3391 (ḥasan, avec « wa ilayka al-maṣīr » à la fin de la formule du matin)',
   },
   {
     id: 'alim-al-ghayb',
@@ -160,19 +158,18 @@ const BASE_ADHKAR: Dhikr[] = [
       'اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ',
     translation:
       '« Ô Allah, Connaisseur de l’invisible et du visible, Créateur des cieux et de la terre, Seigneur et Possesseur de toute chose, j’atteste qu’il n’y a de divinité que Toi ; je cherche refuge auprès de Toi contre le mal de mon âme, et contre le mal de Satan et de ce à quoi il invite. »',
-    reference: 'Abū Dāwūd 5067 ; Tirmidhī 3392 (ḥasan ṣaḥīḥ)',
-    toVerify: true,
+    reference: 'Tirmidhī 3392 (ḥasan ṣaḥīḥ, texte retenu) ; Abū Dāwūd 5067 (« fāṭir » avant « ʿālim »)',
+    merit: 'Le Prophète ﷺ a dit à Abū Bakr de la dire le matin, le soir et en se couchant.',
   },
   {
     id: 'afiya',
     category: 'matin-soir',
     title: 'La demande de préservation (al-ʿāfiya)',
     arabic:
-      'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي',
+      'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي',
     translation:
-      '« Ô Allah, je Te demande le pardon et la préservation dans ce monde et dans l’autre. Ô Allah, je Te demande le pardon et la préservation dans ma religion, ma vie, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes craintes. Ô Allah, protège-moi par-devant, par-derrière, à ma droite, à ma gauche et d’en haut ; et je cherche refuge en Ta grandeur contre le fait d’être attaqué par en bas. »',
-    reference: 'Abū Dāwūd 5074 ; ṣaḥīḥ selon al-Albānī',
-    toVerify: true,
+      '« Ô Allah, je Te demande la préservation dans ce monde et dans l’autre. Ô Allah, je Te demande le pardon et la préservation dans ma religion, ma vie, ma famille et mes biens. Ô Allah, couvre mes défauts et apaise mes craintes. Ô Allah, protège-moi par-devant, par-derrière, à ma droite, à ma gauche et d’en haut ; et je cherche refuge en Ta grandeur contre le fait d’être attaqué par en bas. »',
+    reference: 'Abū Dāwūd 5074 (ṣaḥīḥ selon al-Albānī) ; Ibn Mājah 3871 commence par « al-ʿafwa wa al-ʿāfiya » dès la première phrase',
   },
   {
     id: 'kalimat-tammat',
@@ -194,7 +191,8 @@ const BASE_ADHKAR: Dhikr[] = [
       'Yā Ḥayyu yā Qayyūm, bi-raḥmatika astaghīth, aṣliḥ lī shaʾnī kullah, wa lā takilnī ilā nafsī ṭarfata ʿayn.',
     translation:
       '« Ô Vivant, ô Subsistant, c’est Ta miséricorde que j’implore : améliore toute ma situation et ne me confie pas à moi-même, ne serait-ce que le temps d’un clin d’œil. »',
-    reference: 'al-Ḥākim ; ḥasan selon al-Albānī',
+    reference: 'al-Nasāʾī, al-Sunan al-kubrā ; al-Ḥākim 2000 ; ḥasan selon al-Albānī (Ṣaḥīḥ al-Jāmiʿ 5820)',
+    merit: 'Recommandée par le Prophète ﷺ à Fāṭima pour le matin et le soir.',
   },
   {
     id: 'subhanallah-wa-bihamdih',
@@ -271,7 +269,7 @@ const BASE_ADHKAR: Dhikr[] = [
     translation:
       '« Ô Allah, je Te demande de choisir pour moi par Ta science, je Te demande de m’en rendre capable par Ta puissance, et je Te demande de Ton immense grâce. Car Tu peux et je ne peux pas, Tu sais et je ne sais pas, et Tu es Celui qui connaît parfaitement l’invisible. Ô Allah, si Tu sais que cette affaire est un bien pour moi dans ma religion, ma vie et l’issue de mon affaire, décrète-la pour moi, facilite-la-moi, puis bénis-la pour moi. Et si Tu sais que cette affaire est un mal pour moi dans ma religion, ma vie et l’issue de mon affaire, détourne-la de moi et détourne-moi d’elle, décrète pour moi le bien où qu’il soit, puis rends-moi satisfait de lui. »',
     merit: 'Après deux rakʿa surérogatoires, quand on hésite à entreprendre une affaire permise.',
-    reference: 'Bukhārī 1162',
+    reference: 'Bukhārī 1162 (le narrateur hésite entre « ʿāqibati amrī » et « ʿājili amrī wa ājilih »)',
   },
 ];
 

@@ -37,6 +37,10 @@ describe('intégrité du contenu', () => {
     for (const id of ids) expect(ADHKAR.some((d) => d.category === id), id).toBe(true);
   });
 
+  it('aucun texte arabe n’attend de vérification', () => {
+    expect(ADHKAR.filter((d) => d.toVerify).map((d) => d.id)).toEqual([]);
+  });
+
   it('chaque livre propose un lien gratuit ou une référence d’achat', () => {
     for (const b of BOOKS) expect(Boolean(b.freeUrl || b.purchase), b.id).toBe(true);
   });

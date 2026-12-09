@@ -26,7 +26,7 @@ export const INVOCATIONS: Dhikr[] = [
     arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
     transliteration: 'Bismika-Llāhumma amūtu wa aḥyā.',
     translation: '« C’est en Ton nom, ô Allah, que je meurs et que je vis. »',
-    reference: 'Bukhārī 6312',
+    reference: 'Bukhārī 6324 ; Bukhārī 6312 (sans « Allāhumma »)',
   },
   {
     id: 'coucher-aslamtu',
@@ -146,10 +146,10 @@ export const INVOCATIONS: Dhikr[] = [
     category: 'maison-repas',
     occasion: 'En s’habillant',
     title: 'Louange pour le vêtement',
-    arabic: 'الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
-    transliteration: 'Al-ḥamdu li-Llāhi alladhī kasānī hādhā wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah.',
+    arabic: 'الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
+    transliteration: 'Al-ḥamdu li-Llāhi alladhī kasānī hādhā al-thawba wa razaqanīhi min ghayri ḥawlin minnī wa lā quwwah.',
     translation:
-      '« Louange à Allah qui m’a vêtu de ceci et me l’a accordé sans force ni puissance de ma part. »',
+      '« Louange à Allah qui m’a vêtu de ce vêtement et me l’a accordé sans force ni puissance de ma part. »',
     reference: 'Abū Dāwūd 4023 (ḥasan selon al-Albānī)',
   },
   {
@@ -157,8 +157,8 @@ export const INVOCATIONS: Dhikr[] = [
     category: 'maison-repas',
     occasion: 'En sortant de la maison',
     title: 'Je place ma confiance en Allah',
-    arabic: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-    transliteration: 'Bismi-Llāh, tawakkaltu ʿalā-Llāh, wa lā ḥawla wa lā quwwata illā bi-Llāh.',
+    arabic: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+    transliteration: 'Bismi-Llāh, tawakkaltu ʿalā-Llāh, lā ḥawla wa lā quwwata illā bi-Llāh.',
     translation:
       '« Au nom d’Allah, je place ma confiance en Allah ; il n’y a de force ni de puissance que par Allah. »',
     merit: 'Il lui est dit : « Tu es guidé, protégé et préservé », et le diable s’écarte de lui.',
@@ -258,9 +258,9 @@ export const INVOCATIONS: Dhikr[] = [
     category: 'voyage-nature',
     occasion: 'Quand il pleut',
     title: 'Une pluie bienfaisante',
-    arabic: 'اللَّهُمَّ صَيِّبًا نَافِعًا',
-    transliteration: 'Allāhumma ṣayyiban nāfiʿā.',
-    translation: '« Ô Allah, (fais-en) une pluie bienfaisante. »',
+    arabic: 'صَيِّبًا نَافِعًا',
+    transliteration: 'Ṣayyiban nāfiʿā.',
+    translation: '« (Fais-en) une pluie abondante et bienfaisante. »',
     reference: 'Bukhārī 1032',
   },
   {
@@ -326,9 +326,9 @@ export const INVOCATIONS: Dhikr[] = [
     occasion: 'Contre le souci et les dettes',
     title: 'Refuge contre le souci et la tristesse',
     arabic:
-      'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ',
+      'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ',
     translation:
-      '« Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, l’incapacité et la paresse, l’avarice et la lâcheté, le poids de la dette et la domination des hommes. »',
+      '« Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, l’incapacité et la paresse, la lâcheté et l’avarice, le poids de la dette et la domination des hommes. »',
     reference: 'Bukhārī 6369',
   },
   {
