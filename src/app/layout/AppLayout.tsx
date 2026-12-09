@@ -2,11 +2,13 @@ import { Link, Outlet } from 'react-router-dom';
 import { useReminderScheduler } from '../../features/reminders/hooks/useReminderScheduler';
 import { BottomNav } from './BottomNav';
 import { SectionNav } from './SectionNav';
+import { useScrollToTop } from './useScrollToTop';
 import { SettingsIcon } from './NavIcons';
 import './layout.css';
 
 export function AppLayout() {
   useReminderScheduler();
+  useScrollToTop();
 
   return (
     <div className="app">
