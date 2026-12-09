@@ -15,6 +15,10 @@ export const router = createRouter([
     children: [
       {
         index: true,
+        lazy: async () => ({ Component: (await import('../features/prayers/PrayersPage')).PrayersPage }),
+      },
+      {
+        path: 'journee',
         lazy: async () => ({ Component: (await import('../features/tracking/pages/TodayPage')).TodayPage }),
       },
       {
@@ -32,6 +36,10 @@ export const router = createRouter([
       {
         path: 'adhkar',
         lazy: async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage }),
+      },
+      {
+        path: 'rappels',
+        lazy: async () => ({ Component: (await import('../features/reminders/RemindersPage')).RemindersPage }),
       },
       {
         path: 'bibliotheque',

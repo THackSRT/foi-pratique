@@ -67,3 +67,21 @@ export const SettingsIcon = () => (
     <path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" />
   </svg>
 );
+
+/** Tapis de prière et croissant : onglet « Aujourd'hui ». */
+export const PrayerIcon = () => (
+  <svg {...common}>
+    <path d="M6 21V10a6 6 0 0 1 12 0v11" />
+    <path d="M4 21h16" />
+    <path d="M13.5 6.2a2.6 2.6 0 1 1-3 3.3 2 2 0 0 0 3-3.3z" />
+  </svg>
+);
+
+export const MoreIcon = () => (
+  <svg {...common}>
+    <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+  </svg>
+);

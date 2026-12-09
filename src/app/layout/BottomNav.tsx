@@ -1,34 +1,32 @@
-import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
-import { AdhkarIcon, BookIcon, FaithIcon, RoadmapIcon, TodayIcon, WeekIcon } from './NavIcons';
+import { Link, useLocation } from 'react-router-dom';
+import { NAV_SECTIONS, sectionOf } from '../navigation';
 
-/** Libellés courts pour tenir sur les petits écrans ; le titre complet reste lu par les lecteurs d'écran. */
-const ITEMS: { to: string; label: string; title: string; icon: ReactNode }[] = [
-  { to: '/', label: 'Jour', title: 'Aujourd’hui', icon: <TodayIcon /> },
-  { to: '/semaine', label: 'Semaine', title: 'Ma semaine', icon: <WeekIcon /> },
-  { to: '/parcours', label: 'Parcours', title: 'Mon parcours', icon: <RoadmapIcon /> },
-  { to: '/degres', label: 'Ma foi', title: 'Mon degré de foi', icon: <FaithIcon /> },
-  { to: '/adhkar', label: 'Adhkār', title: 'Adhkār et invocations', icon: <AdhkarIcon /> },
-  { to: '/bibliotheque', label: 'Livres', title: 'Bibliothèque', icon: <BookIcon /> },
-];
-
+/** Barre du bas : quatre sections ; chacune ouvre sa première page. */
 export function BottomNav() {
+  const { pathname } = useLocation();
+  const active = sectionOf(pathname);
+
   return (
     <nav className="bottom-nav" aria-label="Navigation principale">
-      {ITEMS.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.to === '/'}
-          aria-label={item.title}
-          className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}
-        >
-          <span className="bottom-nav__icon">{item.icon}</span>
-          <span className="bottom-nav__label" aria-hidden="true">
-            {item.label}
-          </span>
-        </NavLink>
-      ))}
+      {NAV_SECTIONS.map(({ id, label, title, Icon, items }) => {
+        const isActive = active?.id === id;
+        return (
+          <Link
+            key={id}
+            to={items[0].to}
+            aria-label={title}
+            aria-current={isActive ? 'page' : undefined}
+            className={`bottom-nav__item ${isActive ? 'is-active' : ''}`}
+          >
+            <span className="bottom-nav__icon">
+              <Icon />
+            </span>
+            <span className="bottom-nav__label" aria-hidden="true">
+              {label}
+            </span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

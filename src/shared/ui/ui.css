@@ -178,3 +178,10 @@ textarea.field__input {
   color: #fff;
 }
 
+/* Message d'information ou d'avertissement léger. */
+.notice {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--c-gold-100);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}

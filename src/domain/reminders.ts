@@ -33,7 +33,7 @@ export const DEFAULT_REMINDERS: Reminder[] = [
     body: 'Coche ce que tu as accompli aujourd’hui.',
     time: '21:00',
     enabled: false,
-    path: '/',
+    path: '/journee',
   },
   {
     id: 'coucher',

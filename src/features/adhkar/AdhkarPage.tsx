@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ADHKAR, DHIKR_CATEGORIES, isDhikrCategory } from '../../content/adhkar';
 import { searchAdhkar } from '../../domain/adhkarSearch';
@@ -16,6 +16,14 @@ export function AdhkarPage() {
   const raw = params.get('cat');
   const category = isDhikrCategory(raw) ? raw : DEFAULT_CATEGORY;
   const [query, setQuery] = useState('');
+  // #/adhkar?cat=…&id=… : fait défiler jusqu'à la formule visée (lien depuis le suivi des prières).
+  const target = params.get('id');
+
+  useEffect(() => {
+    if (!target) return;
+    const el = document.getElementById(`dhikr-${target}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [target, category]);
 
   const results = useMemo(() => searchAdhkar(ADHKAR, query), [query]);
   const searching = query.trim().length > 0;
@@ -66,7 +74,7 @@ export function AdhkarPage() {
 
           <div role="tabpanel">
             {items.map((d) => (
-              <DhikrCard key={d.id} dhikr={d} />
+              <DhikrCard key={d.id} dhikr={d} highlighted={d.id === target} />
             ))}
           </div>
         </>

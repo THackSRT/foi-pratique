@@ -7,14 +7,16 @@ interface Props {
   dhikr: Dhikr;
   /** Affiche la catégorie (utile dans les résultats de recherche). */
   showCategory?: boolean;
+  /** Formule visée par un lien : mise en évidence. */
+  highlighted?: boolean;
 }
 
-export function DhikrCard({ dhikr, showCategory = false }: Props) {
+export function DhikrCard({ dhikr, showCategory = false, highlighted = false }: Props) {
   const category = showCategory ? DHIKR_CATEGORIES.find((c) => c.id === dhikr.category)?.label : undefined;
   const context = [category, dhikr.occasion].filter(Boolean).join(' · ');
   const repeat = dhikr.countLabel ?? (dhikr.count && dhikr.count > 1 ? `×${dhikr.count}` : '×1');
   return (
-    <article className="card dhikr">
+    <article id={`dhikr-${dhikr.id}`} className={`card dhikr ${highlighted ? 'is-highlighted' : ''}`}>
       <header className="dhikr__head">
         <div>
           {context && <p className="dhikr__occasion">{context}</p>}

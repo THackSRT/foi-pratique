@@ -17,6 +17,7 @@
     "@fontsource/amiri": "^5.3.1",
     "@fontsource/source-sans-3": "^5.3.2",
     "@supabase/supabase-js": "^2.120.0",
+    "adhan": "^4.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"

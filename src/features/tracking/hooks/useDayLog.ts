@@ -65,11 +65,20 @@ export function useDayLog(date: string) {
     [persist],
   );
 
+  /** Plusieurs valeurs d'un coup (une prière et les pratiques qui en découlent). */
+  const setValues = useCallback(
+    (patch: Record<string, PracticeValue>) => {
+      const current = latest.current;
+      persist({ ...current, values: { ...current.values, ...patch }, updatedAt: new Date().toISOString() });
+    },
+    [persist],
+  );
+
   const setNote = useCallback(
     (note: string) => persist({ ...latest.current, note, updatedAt: new Date().toISOString() }),
     [persist],
   );
 
   // Tant que le chargement n'est pas terminé, `log` peut appartenir à un autre jour.
-  return { log: log.date === date ? log : emptyLog(date), setValue, setNote };
+  return { log: log.date === date ? log : emptyLog(date), setValue, setValues, setNote };
 }
