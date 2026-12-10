@@ -1,10 +1,17 @@
 interface Props {
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
+  label?: string;
 }
 
-/** Champ de recherche dans toutes les formules (français, translittération ou arabe). */
-export function SearchField({ value, onChange }: Props) {
+/** Champ de recherche (français, translittération ou arabe). */
+export function SearchField({
+  value,
+  onChange,
+  placeholder = 'Chercher : sommeil, repas, voyage, angoisse…',
+  label = 'Chercher une invocation',
+}: Props) {
   return (
     <div className="search">
       <svg className="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -14,8 +21,8 @@ export function SearchField({ value, onChange }: Props) {
       <input
         type="search"
         className="search__input"
-        placeholder="Chercher : sommeil, repas, voyage, angoisse…"
-        aria-label="Chercher une invocation"
+        placeholder={placeholder}
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

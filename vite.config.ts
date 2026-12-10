@@ -44,6 +44,20 @@ export default defineConfig({
         // Gestion du toucher sur les notifications de rappel.
         importScripts: ['notification-sw.js'],
         cleanupOutdatedCaches: true,
+        // La prononciation des noms n'est pas téléchargée d'avance (5 Mo) : elle est gardée
+        // après la première écoute, pour fonctionner ensuite hors ligne. Les requêtes par
+        // morceaux (Range) sont nécessaires à la lecture sur iPhone.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/audio/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'audio-noms',
+              rangeRequests: true,
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         // La nouvelle version s'active tout de suite et prend la main sur les pages ouvertes.
         skipWaiting: true,
         clientsClaim: true,

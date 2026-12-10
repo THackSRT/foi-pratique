@@ -45,6 +45,18 @@ export const router = createRouter([
             lazy: async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage }),
           },
           {
+            path: 'noms',
+            lazy: async () => ({ Component: (await import('../features/names/NamesPage')).NamesPage }),
+          },
+          {
+            path: 'noms/quiz',
+            lazy: async () => ({ Component: (await import('../features/names/QuizPage')).QuizPage }),
+          },
+          {
+            path: 'noms/ecoute',
+            lazy: async () => ({ Component: (await import('../features/names/ListenPage')).ListenPage }),
+          },
+          {
             path: 'rappels',
             lazy: async () => ({ Component: (await import('../features/reminders/RemindersPage')).RemindersPage }),
           },

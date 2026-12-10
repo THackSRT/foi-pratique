@@ -28,6 +28,14 @@ export const DEFAULT_REMINDERS: Reminder[] = [
     path: '/adhkar?cat=matin-soir',
   },
   {
+    id: 'nom',
+    title: 'Nom d’Allah du jour',
+    body: 'Découvre et écoute le nom du jour.',
+    time: '08:00',
+    enabled: false,
+    path: '/noms',
+  },
+  {
     id: 'bilan',
     title: 'Bilan de la journée',
     body: 'Coche ce que tu as accompli aujourd’hui.',

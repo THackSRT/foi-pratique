@@ -1,0 +1,245 @@
+.names-card {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.names-card.is-active,
+.names-listen__item.is-active {
+  border-color: var(--c-gold-600);
+  background: var(--c-gold-100);
+}
+
+.names-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.names-card__main,
+.names-listen__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-1) 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.names-card__num {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-green-100);
+  color: var(--c-green-700);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.names-card__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.names-card__translit {
+  font-weight: 700;
+}
+
+.names-card__meaning {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+.names-card__arabic {
+  flex: none;
+  font-family: var(--font-arabic);
+  font-size: 1.6rem;
+  color: var(--c-green-700);
+}
+
+.names-card__more {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--c-line);
+}
+
+.names-card__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.names-ref {
+  font-size: var(--fs-sm);
+}
+
+.names-audio {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--c-green-700);
+  background: var(--c-green-100);
+  color: var(--c-green-700);
+  cursor: pointer;
+}
+
+.names-audio svg {
+  width: 20px;
+  height: 20px;
+}
+
+.names-audio.is-playing {
+  background: var(--c-green-700);
+  color: #fff;
+}
+
+.names-perday {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.names-perday select {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  font: inherit;
+}
+
+.names-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+.names-progress__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.names-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.names-count {
+  margin: 0 0 var(--sp-3);
+}
+
+.names-note {
+  margin-top: var(--sp-5);
+}
+
+/* Questionnaire */
+.names-prompt {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  text-align: center;
+  margin: var(--sp-3) 0;
+}
+
+.names-options {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0;
+}
+
+.names-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.names-option__ar {
+  font-family: var(--font-arabic);
+  font-size: 1.5rem;
+  color: var(--c-green-700);
+}
+
+.names-option.is-right {
+  border-color: var(--c-green-500);
+  background: var(--c-green-100);
+}
+
+.names-option.is-wrong {
+  border-color: var(--c-red-600);
+  background: var(--c-red-100);
+}
+
+.names-feedback {
+  font-weight: 600;
+}
+
+.names-score {
+  font-size: 3rem;
+  font-weight: 700;
+  text-align: center;
+  margin: var(--sp-3) 0;
+}
+
+/* Écoute continue */
+.names-player {
+  position: sticky;
+  top: 120px; /* barre du haut + sous-menu */
+  z-index: 5;
+  padding: var(--sp-2) 0;
+  background: var(--c-bg);
+}
+
+.names-player audio {
+  width: 100%;
+}
+
+.names-listen {
+  list-style: none;
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.names-listen__item {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+}
+
+.arabic--lg {
+  font-size: 2.6rem;
+  text-align: center;
+  margin: var(--sp-2) 0;
+}

@@ -40,10 +40,11 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: 'adhkar',
     label: 'Adhkār',
-    title: 'Adhkār, invocations et rappels',
+    title: 'Adhkār, invocations, 99 noms et rappels',
     Icon: AdhkarIcon,
     items: [
       { to: '/adhkar', label: 'Invocations' },
+      { to: '/noms', label: '99 noms' },
       { to: '/rappels', label: 'Rappels' },
     ],
   },
@@ -61,5 +62,7 @@ export const NAV_SECTIONS: NavSection[] = [
 
 /** Section à laquelle appartient un chemin (sans les paramètres). */
 export function sectionOf(pathname: string): NavSection | undefined {
-  return NAV_SECTIONS.find((s) => s.items.some((i) => i.to === pathname));
+  // Les pages d'une rubrique (/noms/quiz) restent dans la section de leur page d'accueil (/noms).
+  const inside = (to: string) => pathname === to || (to !== '/' && pathname.startsWith(`${to}/`));
+  return NAV_SECTIONS.find((s) => s.items.some((i) => inside(i.to)));
 }
