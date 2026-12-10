@@ -10,7 +10,7 @@ let playingId: number | null = null;
 
 const emit = () => listeners.forEach((l) => l());
 
-export const nameAudioUrl = (id: number) => `${import.meta.env.BASE_URL}audio/noms/${id}.aac`;
+export const nameAudioUrl = (id: number) => `${import.meta.env.BASE_URL}audio/noms/${id}.mp3`;
 export const fullTrackUrl = () => `${import.meta.env.BASE_URL}audio/noms/tous-les-noms.mp3`;
 
 function player(): HTMLAudioElement {
