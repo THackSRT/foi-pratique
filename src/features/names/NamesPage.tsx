@@ -1,86 +1,45 @@
-import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { NAMES } from '../../content/names';
-import { MIN_QUIZ_POOL, searchNames, statusOf, type NameStatus } from '../../domain/names';
-import { Card, PageHeader, ProgressRing } from '../../shared/ui';
-import { SearchField } from '../adhkar/components/SearchField';
-import { NameCard } from './components/NameCard';
+import { MIN_QUIZ_POOL, namesStreak, statusOf } from '../../domain/names';
+import { Card, PageHeader } from '../../shared/ui';
+import { NamesNav } from './components/NamesNav';
+import { TodayName } from './components/TodayName';
 import { useNames } from './hooks/useNames';
 import './names.css';
 
-type Filter = 'all' | NameStatus;
-
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Tous' },
-  { id: 'new', label: 'Nouveaux' },
-  { id: 'learning', label: 'En cours' },
-  { id: 'learned', label: 'Appris' },
-];
-
+/** Accueil des 99 noms : le nom du jour et ce qu'il reste à faire aujourd'hui. */
 export function NamesPage() {
-  const { state, todayNames, due, stats, setStatus, consult, setPerDay } = useNames();
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-
-  const list = useMemo(
-    () =>
-      searchNames(NAMES, query).filter((n) => filter === 'all' || statusOf(state.progress[n.id]) === filter),
-    [query, filter, state.progress],
-  );
+  const { state, today, todayNames, due, stats, setStatus, setPerDay } = useNames();
+  const streak = namesStreak(state, today);
   const canQuiz = stats.seen >= MIN_QUIZ_POOL;
 
   return (
     <>
-      <PageHeader
-        eyebrow="الأسماء الحسنى"
-        title="Les 99 noms d’Allah"
-        subtitle="Un nom par jour, sa prononciation, son sens et le verset où il apparaît. Les sens sont des traductions de sens."
-      />
+      <PageHeader eyebrow="الأسماء الحسنى" title="Les 99 noms d’Allah" />
+      <NamesNav />
 
-      <Card title={todayNames.length > 1 ? 'Les noms du jour' : 'Le nom du jour'}>
-        {todayNames.map((n) => (
-          <NameCard
-            key={n.id}
-            name={n}
-            open
-            status={statusOf(state.progress[n.id])}
-            onStatus={(s) => setStatus(n.id, s)}
-          />
-        ))}
-        <label className="names-perday">
-          Nouveaux noms par jour
-          <select value={state.perDay} onChange={(e) => setPerDay(Number(e.target.value))}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-      </Card>
+      {todayNames.map((n) => (
+        <TodayName key={n.id} name={n} status={statusOf(state.progress[n.id])} onStatus={(s) => setStatus(n.id, s)} />
+      ))}
 
-      <Card title="Ma progression">
-        <div className="names-progress">
-          <ProgressRing value={stats.learned / stats.total} label={`${stats.learned} noms appris sur ${stats.total}`} />
-          <ul className="names-progress__list">
-            <li>
-              <strong>{stats.learned}</strong> appris
-            </li>
-            <li>
-              <strong>{stats.learning}</strong> en cours
-            </li>
-            <li>
-              <strong>{stats.total - stats.seen}</strong> à découvrir
-            </li>
-          </ul>
-        </div>
+      <Card title="À faire aujourd’hui">
+        <ul className="names-todo">
+          <li className="is-done">
+            <span aria-hidden="true">✓</span> Découvrir {todayNames.length > 1 ? 'les noms du jour' : 'le nom du jour'}
+          </li>
+          <li className={canQuiz && due.length === 0 ? 'is-done' : ''}>
+            <span aria-hidden="true">{canQuiz && due.length === 0 ? '✓' : '○'}</span>
+            {!canQuiz
+              ? `Réviser (dès ${MIN_QUIZ_POOL} noms découverts)`
+              : due.length === 0
+                ? 'Aucune révision en retard'
+                : `Réviser ${due.length} nom${due.length > 1 ? 's' : ''}`}
+          </li>
+        </ul>
         <div className="names-actions">
-          {canQuiz ? (
+          {canQuiz && (
             <Link to="/noms/quiz" className="button">
-              Réviser{due.length > 0 ? ` (${due.length} à revoir)` : ''}
+              Réviser
             </Link>
-          ) : (
-            <p className="muted">Le questionnaire s’ouvre dès que {MIN_QUIZ_POOL} noms sont découverts.</p>
           )}
           <Link to="/noms/ecoute" className="button button--ghost">
             Écouter les 99 noms
@@ -88,45 +47,31 @@ export function NamesPage() {
         </div>
       </Card>
 
-      <SearchField
-        value={query}
-        onChange={setQuery}
-        placeholder="Chercher un nom : miséricordieux, rahman, الغفور…"
-        label="Chercher un nom"
-      />
-      <div className="tabs" role="tablist" aria-label="Filtrer par statut">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            role="tab"
-            aria-selected={filter === f.id}
-            className={`tabs__tab ${filter === f.id ? 'is-active' : ''}`}
-            onClick={() => setFilter(f.id)}
-          >
-            {f.label}
-          </button>
-        ))}
+      <div className="names-kpis">
+        <div className="names-kpi">
+          <strong>{streak}</strong>
+          <span>jour{streak > 1 ? 's' : ''} de suite</span>
+        </div>
+        <div className="names-kpi">
+          <strong>{stats.learned}</strong>
+          <span>appris sur 99</span>
+        </div>
+        <Link to="/noms/progres" className="names-kpi names-kpi--link">
+          <strong>→</strong>
+          <span>ma progression</span>
+        </Link>
       </div>
 
-      <p className="muted names-count" aria-live="polite">
-        {list.length === 0 ? 'Aucun nom ne correspond.' : `${list.length} nom${list.length > 1 ? 's' : ''}`}
-      </p>
-      {list.map((n) => (
-        <NameCard
-          key={n.id}
-          name={n}
-          status={statusOf(state.progress[n.id])}
-          onStatus={(s) => setStatus(n.id, s)}
-          onOpen={() => consult(n.id)}
-        />
-      ))}
-
-      <p className="notice names-note">
-        La liste des 99 noms suit les énumérations d’at-Tirmidhī (n° 3507) et d’Ibn Mājah (n° 3861). Le hadith authentique
-        est celui qui promet le Paradis à qui dénombre les 99 noms (Bukhārī 2736, Muslim 2677) ; at-Tirmidhī précise lui-même
-        que l’énumération n’a pas de chaîne authentique. Les noms d’Allah ne se limitent pas à ces 99.
-      </p>
+      <label className="names-perday">
+        Nouveaux noms par jour
+        <select value={state.perDay} onChange={(e) => setPerDay(Number(e.target.value))}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
     </>
   );
 }

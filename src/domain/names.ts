@@ -139,6 +139,30 @@ export function dueIds(state: NamesState, date: string): number[] {
     .map(([id]) => Number(id));
 }
 
+// ---------- série et échéances ----------
+
+/** Jours consécutifs, jusqu'à aujourd'hui (ou hier si la journée n'est pas commencée), où un nom a été proposé. */
+export function namesStreak(state: NamesState, today: string): number {
+  let day = state.daily[today]?.length ? today : addDays(today, -1);
+  let n = 0;
+  while (state.daily[day]?.length) {
+    n++;
+    day = addDays(day, -1);
+  }
+  return n;
+}
+
+/** Nombre de noms à réviser chaque jour sur les `days` prochains jours (aujourd'hui compris, retards inclus le premier jour). */
+export function upcomingReviews(state: NamesState, today: string, days = 7): { date: string; count: number }[] {
+  const out = Array.from({ length: days }, (_, i) => ({ date: addDays(today, i), count: 0 }));
+  for (const p of Object.values(state.progress)) {
+    if (statusOf(p) === 'learned') continue;
+    const slot = p.nextReview <= today ? 0 : out.findIndex((o) => o.date === p.nextReview);
+    if (slot >= 0) out[slot].count++;
+  }
+  return out;
+}
+
 // ---------- nom du jour ----------
 
 /**

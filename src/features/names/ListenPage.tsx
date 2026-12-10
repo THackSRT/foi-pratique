@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { NAMES } from '../../content/names';
 import { activeNameAt, STARTS } from './activeName';
 import { PageHeader } from '../../shared/ui';
 import { fullTrackUrl, nameAudio } from './nameAudio';
+import { NamesNav } from './components/NamesNav';
 import './names.css';
 
 export function ListenPage() {
@@ -36,6 +36,7 @@ export function ListenPage() {
         title="Écouter les 99 noms"
         subtitle="Le nom prononcé se surligne pendant la lecture. Touche un nom pour y aller."
       />
+      <NamesNav />
       <div className="names-player">
         <audio
           ref={audioRef}
@@ -65,9 +66,6 @@ export function ListenPage() {
           </li>
         ))}
       </ol>
-      <Link to="/noms" className="button button--ghost">
-        Retour aux noms
-      </Link>
     </>
   );
 }

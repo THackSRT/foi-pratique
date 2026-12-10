@@ -5,6 +5,7 @@ import { buildQuiz, recordQuiz } from '../../domain/names';
 import { ArabicText, Card, PageHeader } from '../../shared/ui';
 import { todayKey } from '../../shared/lib/date';
 import { namesStore } from './namesStore';
+import { NamesNav } from './components/NamesNav';
 import './names.css';
 
 const byId = new Map(NAMES.map((n) => [n.id, n]));
@@ -21,10 +22,11 @@ export function QuizPage() {
     return (
       <>
         <PageHeader eyebrow="Révision" title="Questionnaire" />
+        <NamesNav />
         <Card>
           <p>Découvre au moins quatre noms pour ouvrir le questionnaire.</p>
-          <Link to="/noms" className="button">
-            Retour aux noms
+          <Link to="/noms/liste" className="button">
+            Parcourir les noms
           </Link>
         </Card>
       </>
@@ -36,6 +38,7 @@ export function QuizPage() {
     return (
       <>
         <PageHeader eyebrow="Révision" title="Résultat" />
+        <NamesNav />
         <Card>
           <p className="names-score">
             {score} / {answers.length}
@@ -45,8 +48,8 @@ export function QuizPage() {
               ? 'Parfait, qu’Allah t’accorde de retenir.'
               : 'Les noms manqués reviendront demain à la révision.'}
           </p>
-          <Link to="/noms" className="button">
-            Retour aux noms
+          <Link to="/noms/progres" className="button">
+            Voir ma progression
           </Link>
         </Card>
       </>
@@ -74,6 +77,7 @@ export function QuizPage() {
   return (
     <>
       <PageHeader eyebrow={`Question ${index + 1} sur ${questions.length}`} title="Questionnaire" />
+      <NamesNav />
       <Card>
         <p className="muted">{q.direction === 'ar2fr' ? 'Que signifie ce nom ?' : 'Quel nom correspond à ce sens ?'}</p>
         {q.direction === 'ar2fr' ? (

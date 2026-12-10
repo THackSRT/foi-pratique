@@ -243,3 +243,283 @@
   text-align: center;
   margin: var(--sp-2) 0;
 }
+
+/* ---------- Menu de la rubrique ---------- */
+.names-nav {
+  margin-bottom: var(--sp-4);
+}
+
+/* ---------- Nom du jour ---------- */
+.today-name {
+  position: relative;
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-5) var(--sp-4);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, var(--c-green-700), var(--c-green-900));
+  color: #fff;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.today-name__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.today-name__num {
+  font-size: var(--fs-sm);
+  color: #e9d9a6;
+  font-weight: 600;
+}
+
+.today-name .names-audio {
+  border-color: #e9d9a6;
+  background: transparent;
+  color: #e9d9a6;
+}
+
+.today-name .names-audio.is-playing {
+  background: #e9d9a6;
+  color: var(--c-green-900);
+}
+
+.today-name__arabic {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-family: var(--font-arabic);
+  font-size: 4rem;
+  line-height: 1.6;
+  color: #fbf5e6;
+}
+
+.today-name__translit {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.today-name__meaning {
+  margin: var(--sp-1) 0 var(--sp-3);
+  font-size: var(--fs-lg);
+  color: #e9d9a6;
+}
+
+.today-name__explanation {
+  margin: 0 0 var(--sp-3);
+  text-align: left;
+}
+
+.today-name .names-ref {
+  text-align: left;
+  color: #dfeee6;
+}
+
+.today-name .names-ref a {
+  color: #fff;
+}
+
+.today-name .muted {
+  color: #c9ddd3;
+}
+
+.today-name .button {
+  margin-top: var(--sp-2);
+  background: #fbf5e6;
+  border-color: #fbf5e6;
+  color: var(--c-green-900);
+}
+
+.today-name .button--ghost {
+  background: transparent;
+  color: #fbf5e6;
+}
+
+/* ---------- À faire, indicateurs ---------- */
+.names-todo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.names-todo li {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.names-todo span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--c-line);
+  font-size: var(--fs-xs);
+}
+
+.names-todo .is-done span {
+  border-color: var(--c-green-500);
+  background: var(--c-green-500);
+  color: #fff;
+}
+
+.names-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0;
+}
+
+.names-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-2);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.names-kpi strong {
+  font-size: var(--fs-xl);
+  color: var(--c-green-700);
+}
+
+/* ---------- Grille des 99 noms ---------- */
+.names-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+}
+
+.names-grid__cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-muted);
+}
+
+.names-grid__cell.is-learning {
+  background: var(--c-gold-100);
+  border-color: var(--c-gold-600);
+  color: var(--c-gold-600);
+}
+
+.names-grid__cell.is-learned {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+  color: #fff;
+}
+
+.names-legend {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.names-legend__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 var(--sp-2);
+  border-radius: 3px;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+}
+
+.names-legend__dot.is-learning {
+  background: var(--c-gold-100);
+  border-color: var(--c-gold-600);
+}
+
+.names-legend__dot.is-learned {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+}
+
+/* ---------- Révisions à venir, historique ---------- */
+.names-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  height: 110px;
+}
+
+.names-bars__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.names-bars__bar {
+  width: 70%;
+  border-radius: 4px 4px 0 0;
+  background: var(--c-green-500);
+}
+
+.names-history {
+  list-style: none;
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.names-history li {
+  display: grid;
+  grid-template-columns: 76px 1fr 44px;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.names-history strong {
+  text-align: right;
+}
+
+.names-history__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--c-green-100);
+  overflow: hidden;
+}
+
+.names-history__bar span {
+  display: block;
+  height: 100%;
+  background: var(--c-green-500);
+}
+
+.names-nav .tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.names-nav .tabs__tab.is-active {
+  color: #fff;
+}
+
+.today-name__translit {
+  color: #fff;
+}

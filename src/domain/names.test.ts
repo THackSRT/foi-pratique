@@ -7,6 +7,8 @@ import {
   EMPTY_STATE,
   ensureToday,
   markSeen,
+  namesStreak,
+  upcomingReviews,
   namesStats,
   recordQuiz,
   searchNames,
@@ -135,5 +137,26 @@ describe('recherche', () => {
     expect(searchNames(NAMES, 'الغفور').map((n) => n.id)).toContain(34);
     expect(searchNames(NAMES, '')).toHaveLength(99);
     expect(searchNames(NAMES, 'zzzzz')).toEqual([]);
+  });
+});
+
+describe('série et échéances', () => {
+  it('compte les jours consécutifs, sans casser la série tant que la journée n’est pas commencée', () => {
+    let s = ensureToday(EMPTY_STATE, '2026-12-01', IDS);
+    s = ensureToday(s, '2026-12-02', IDS);
+    s = ensureToday(s, '2026-12-03', IDS);
+    expect(namesStreak(s, '2026-12-03')).toBe(3);
+    expect(namesStreak(s, '2026-12-04')).toBe(3);
+    expect(namesStreak(s, '2026-12-05')).toBe(0);
+    expect(namesStreak(EMPTY_STATE, '2026-12-05')).toBe(0);
+  });
+
+  it('répartit les révisions à venir, retards compris le premier jour', () => {
+    let s = markSeen(EMPTY_STATE, 1, '2026-12-01'); // échéance 12-02
+    s = markSeen(s, 2, '2026-12-05'); // échéance 12-06
+    s = setStatus(s, 3, 'learned', '2026-12-01'); // appris : ignoré
+    const up = upcomingReviews(s, '2026-12-05', 3);
+    expect(up.map((u) => u.count)).toEqual([1, 1, 0]);
+    expect(up[0].date).toBe('2026-12-05');
   });
 });
