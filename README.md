@@ -87,7 +87,7 @@ Choix principaux :
    (par exemple `https://foi-pratique.vercel.app`) dans *Site URL* et
    *Redirect URLs*.
 4. Copier `.env.example` en `.env.local` et renseigner `VITE_SUPABASE_URL` et
-   `VITE_SUPABASE_ANON_KEY` (Project Settings → API). La clé « anon » est
+   `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API ; l'ancien nom `VITE_SUPABASE_ANON_KEY` marche aussi). La clé publique est
    publique : la sécurité repose sur les politiques RLS.
 
 La connexion se fait par lien envoyé par e-mail, sans mot de passe.
