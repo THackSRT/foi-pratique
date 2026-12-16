@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correctedDebt, debtSummary, FAST_KEY, fastOf, fastPatch, loadFastingDebt, MONDAY_THURSDAY } from './fasting';
+import { correctedDebt, debtSummary, FAST_KEY, fastOf, fastPatch, EMPTY_PLAN, loadFastingDoc, MONDAY_THURSDAY } from './fasting';
 import type { DayLog } from './types';
 
 const log = (date: string, values: DayLog['values']): DayLog => ({ date, values, note: '', updatedAt: 'x' });
@@ -42,8 +42,12 @@ describe('jours à rattraper', () => {
   });
 
   it('valide le document synchronisé', () => {
-    expect(loadFastingDebt({ owed: -3, since: 'hier' })).toEqual({ owed: 0, since: null });
-    expect(loadFastingDebt({ owed: 4.4, since: '2026-01-01' })).toEqual({ owed: 4, since: '2026-01-01' });
-    expect(loadFastingDebt(undefined)).toEqual({ owed: 0, since: null });
+    expect(loadFastingDoc({ owed: -3, since: 'hier' })).toEqual({ owed: 0, since: null, plan: EMPTY_PLAN });
+    expect(loadFastingDoc({ owed: 4.4, since: '2026-01-01', plan: { lundi: true, jeudi: 'oui' } })).toEqual({
+      owed: 4,
+      since: '2026-01-01',
+      plan: { ...EMPTY_PLAN, lundi: true },
+    });
+    expect(loadFastingDoc(undefined)).toEqual({ owed: 0, since: null, plan: EMPTY_PLAN });
   });
 });

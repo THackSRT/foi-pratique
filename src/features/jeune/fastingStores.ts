@@ -1,12 +1,13 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { loadFastingDebt, type FastingDebt } from '../../domain/fasting';
+import { loadFastingDoc, type FastingDebt, type FastingDoc, type FastingPlan } from '../../domain/fasting';
 import { createLocalStore } from '../../shared/lib/localStore';
 
-/** Jours de Ramaḍān à rattraper : rattachés au compte et synchronisés. */
-export const fastingDebtStore = createLocalStore<FastingDebt>('foi-pratique:fasting', loadFastingDebt, { syncKey: 'fasting' });
+/** Jours de Ramaḍān à rattraper et jeûnes choisis : rattachés au compte et synchronisés. */
+export const fastingStore = createLocalStore<FastingDoc>('foi-pratique:fasting', loadFastingDoc, { syncKey: 'fasting' });
 
-export function useFastingDebt() {
-  const debt = useSyncExternalStore(fastingDebtStore.subscribe, fastingDebtStore.get, fastingDebtStore.get);
-  const setDebt = useCallback((next: FastingDebt) => fastingDebtStore.set(loadFastingDebt(next)), []);
-  return { debt, setDebt };
+export function useFastingDoc() {
+  const doc = useSyncExternalStore(fastingStore.subscribe, fastingStore.get, fastingStore.get);
+  const setDebt = useCallback((debt: FastingDebt) => fastingStore.set(loadFastingDoc({ ...fastingStore.get(), ...debt })), []);
+  const setPlan = useCallback((plan: FastingPlan) => fastingStore.set(loadFastingDoc({ ...fastingStore.get(), plan })), []);
+  return { doc, setDebt, setPlan };
 }

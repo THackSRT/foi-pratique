@@ -179,3 +179,73 @@
 .jeune-form .field {
   flex: 1 1 10rem;
 }
+
+/* ---------- Mes jeûnes : suivi ---------- */
+
+.jeune-plan-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  text-align: center;
+}
+
+.jeune-plan-stats > div {
+  display: grid;
+  gap: 2px;
+}
+
+.jeune-plan-stats__value {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--c-green-700);
+}
+
+.jeune-plan-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.jeune-plan-row__text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+
+.jeune-plan-mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--c-line);
+  color: var(--c-muted);
+  font-weight: 700;
+}
+
+.jeune-plan-mark.is-done {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+  color: #fff;
+}
+
+.jeune-plan-row__link {
+  font-size: var(--fs-sm);
+  color: var(--c-green-700);
+}
+
+.jeune-today {
+  border-left: 4px solid var(--c-green-700);
+}
+
+.jeune-today .jeune-hijri__date {
+  font-size: var(--fs-md);
+}
+
+.jeune-planned {
+  margin: var(--sp-3) 0 0;
+  font-weight: 600;
+  color: var(--c-green-700);
+}

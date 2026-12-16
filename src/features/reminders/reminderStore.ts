@@ -1,3 +1,4 @@
+import { FASTING_REMINDER_ID, loadFastingPrefs, type FastingReminderPrefs } from '../../domain/fastingReminders';
 import type { PrayerId } from '../../domain/prayers';
 import {
   CUSTOM_TARGETS,
@@ -25,6 +26,8 @@ export interface ReminderSettings {
   /** Tous les rappels suspendus, sans perdre les réglages. */
   paused: boolean;
   prayer: PrayerReminderPrefs;
+  /** Rappel la veille des jeûnes choisis. */
+  fasting: FastingReminderPrefs;
 }
 
 type Listener = () => void;
@@ -82,12 +85,16 @@ function load(): ReminderSettings {
     .filter((r): r is Reminder => !!r)
     .slice(0, MAX_CUSTOM_REMINDERS);
 
-  const p = read<Partial<{ paused: boolean; prayer: Partial<PrayerReminderPrefs> }>>(PREFS_KEY, {});
+  const p = read<Partial<{ paused: boolean; prayer: Partial<PrayerReminderPrefs>; fasting: unknown }>>(PREFS_KEY, {});
   const prayers = { ...DEFAULT_PRAYER_PREFS.prayers };
   for (const id of Object.keys(prayers) as PrayerId[]) prayers[id] = p.prayer?.prayers?.[id] === true;
   const offset = PRAYER_OFFSETS.includes(Number(p.prayer?.offset)) ? Number(p.prayer?.offset) : 0;
 
-  return { reminders: [...defaults, ...custom], paused: p.paused === true, prayer: { prayers, offset } };
+  // Ancien rappel fixe « Jeûne de demain » (dimanche et mercredi) : son réglage est repris.
+  const legacy = list.find((x) => x.id === FASTING_REMINDER_ID);
+  const fasting = loadFastingPrefs(p.fasting ?? (legacy ? { enabled: legacy.enabled, time: legacy.time } : undefined));
+
+  return { reminders: [...defaults, ...custom], paused: p.paused === true, prayer: { prayers, offset }, fasting };
 }
 
 let current: ReminderSettings = load();
@@ -102,7 +109,7 @@ function commit(next: ReminderSettings) {
         : { id: r.id, enabled: r.enabled, time: r.time },
     ),
   );
-  write(PREFS_KEY, { paused: next.paused, prayer: next.prayer });
+  write(PREFS_KEY, { paused: next.paused, prayer: next.prayer, fasting: next.fasting });
   listeners.forEach((l) => l());
 }
 
@@ -135,6 +142,10 @@ export const reminderStore = {
 
   setPrayer(prayer: PrayerReminderPrefs) {
     commit({ ...current, prayer });
+  },
+
+  setFasting(fasting: FastingReminderPrefs) {
+    commit({ ...current, fasting: loadFastingPrefs(fasting) });
   },
 
   /** Jour (AAAA-MM-JJ) où chaque rappel a été montré pour la dernière fois. */

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fastOf, FAST_TYPES } from '../../domain/fasting';
+import { fastOf, FAST_TYPES, type FastingPlan } from '../../domain/fasting';
+import { describeReasons, plannedReasons } from '../../domain/fastingPlan';
 import {
   eventOf,
   eventsIn,
@@ -18,6 +19,7 @@ import { addDays, dateRange, daysBetween, fromDateKey, todayKey, weekday } from 
 import { Card, PageHeader } from '../../shared/ui';
 import { HijriOffsetField } from '../hijri/HijriOffsetField';
 import { useHijriOffset } from '../hijri/hijriOffset';
+import { useFastingDoc } from '../jeune/fastingStores';
 import { useDayLogs } from '../tracking/hooks/useDayLogs';
 import '../tracking/tracking.css';
 import './calendar.css';
@@ -71,6 +73,7 @@ export function CalendarMonthPage() {
   const first = dates[0] ?? today;
   const last = dates[dates.length - 1] ?? today;
   const { logs } = useDayLogs(first, last);
+  const { doc } = useFastingDoc();
 
   if (!hijriSupported() || dates.length === 0) {
     return (
@@ -134,11 +137,13 @@ export function CalendarMonthPage() {
             const event = eventOf(h);
             const fast = logs.get(date) ? fastOf(logs.get(date)!.values) : null;
             const fasted = fast !== null && fast !== 'manque';
+            const planned = plannedReasons(date, doc.plan, offset).length > 0;
             const classes = [
               'cal-day',
               `cal-day--${colorOf(h, date)}`,
               date === today ? 'is-today' : '',
               date === selected ? 'is-selected' : '',
+              planned ? 'is-planned' : '',
             ].join(' ');
             return (
               <li key={date}>
@@ -146,7 +151,7 @@ export function CalendarMonthPage() {
                   type="button"
                   className={classes}
                   aria-pressed={date === selected}
-                  aria-label={`${h ? formatHijri(h) : ''}, ${formatFull(date)}${event ? `, ${event.label}` : ''}${fasted ? ', jeûné' : ''}`}
+                  aria-label={`${h ? formatHijri(h) : ''}, ${formatFull(date)}${event ? `, ${event.label}` : ''}${planned ? ', jeûne prévu' : ''}${fasted ? ', jeûné' : ''}`}
                   onClick={() => setSelected(date)}
                 >
                   <span className="cal-day__hijri">{h?.day}</span>
@@ -174,11 +179,22 @@ export function CalendarMonthPage() {
           <li>
             <span className="cal-swatch cal-swatch--event" /> Événement
           </li>
+          <li>
+            <span className="cal-swatch cal-swatch--planned" /> Jeûne prévu
+          </li>
           <li>✓ Jeûne noté</li>
         </ul>
       </Card>
 
-      {selected && <DayDetail date={selected} offset={offset} today={today} fast={logs.get(selected) ? fastOf(logs.get(selected)!.values) : null} />}
+      {selected && (
+        <DayDetail
+          date={selected}
+          offset={offset}
+          today={today}
+          plan={doc.plan}
+          fast={logs.get(selected) ? fastOf(logs.get(selected)!.values) : null}
+        />
+      )}
 
       <Card title="Selon ta communauté">
         <p className="muted">
@@ -192,8 +208,17 @@ export function CalendarMonthPage() {
   );
 }
 
-function DayDetail({ date, offset, today, fast }: { date: string; offset: number; today: string; fast: ReturnType<typeof fastOf> }) {
+interface DayDetailProps {
+  date: string;
+  offset: number;
+  today: string;
+  plan: FastingPlan;
+  fast: ReturnType<typeof fastOf>;
+}
+
+function DayDetail({ date, offset, today, plan, fast }: DayDetailProps) {
   const h = hijriOf(date, offset);
+  const planned = plannedReasons(date, plan, offset);
   const event = eventOf(h);
   const info = fastingDay(h, weekday(date));
   const fastLabel = FAST_TYPES.find((t) => t.id === fast)?.label;
@@ -207,6 +232,11 @@ function DayDetail({ date, offset, today, fast }: { date: string; offset: number
             <strong>{event.label}</strong>
             <span>{event.description}</span>
             {event.reference && <span className="cal-ref">{event.reference}</span>}
+          </li>
+        )}
+        {planned.length > 0 && (
+          <li className="cal-item">
+            <strong>Dans mes jeûnes : {describeReasons(planned)}</strong>
           </li>
         )}
         <li className="cal-item">

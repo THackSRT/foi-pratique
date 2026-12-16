@@ -60,7 +60,7 @@ src/
 │   ├── prayers/             Application Prières
 │   ├── invocations/         Application Invocations (dont invocations personnelles)
 │   ├── aumone/              Application Aumône
-│   ├── jeune/               Application Jeûne : jour, jours à venir, rattrapage
+│   ├── jeune/               Application Jeûne : jour, suivi, jours à venir, rattrapage
 │   ├── calendar/            Application Calendrier : mois hégirien, événements, conversion
 │   ├── hijri/               Date hégirienne et décalage, communs à toutes les applications
 │   ├── journal/             Application Journal : bilans du soir et de la semaine
@@ -97,7 +97,11 @@ l’observation locale du croissant. `domain/hijri.ts` classe chaque jour :
 Ramaḍān, jours interdits (deux fêtes, tashrīq), jours recommandés (lundi, jeudi,
 jours blancs, ʿArafa, ʿĀshūrāʾ, Shawwāl…), avec mises en garde (vendredi seul,
 veille de Ramaḍān). Le jeûne du jour est noté dans le journal (`jeune.type`) ;
-les jours à rattraper forment le document synchronisé `fasting`.
+les jours à rattraper et « Mes jeûnes » (lundi, jeudi, jours blancs, ʿArafa,
+ʿĀshūrāʾ, six jours de Shawwāl) forment le document synchronisé `fasting`.
+L’onglet *Suivi* compte les jeûnes prévus faits (`domain/fastingPlan.ts`) ; le
+rappel « Jeûne demain » part la veille au soir d’un jeûne prévu
+(`domain/fastingReminders.ts`), une seule fois même si plusieurs raisons se cumulent.
 
 ### Récitation du Coran
 

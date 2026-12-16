@@ -175,6 +175,8 @@ export type FastStatus = 'ramadan' | 'interdit' | 'recommande' | 'ordinaire';
 export interface FastReason {
   label: string;
   reference: string;
+  /** Identifiant stable des raisons qu'un rappel peut viser (lundi, jours-blancs, arafa…). */
+  id?: string;
   /** Raison qui revient chaque semaine (lundi, jeudi). */
   weekly?: boolean;
 }
@@ -229,24 +231,24 @@ export function fastingDay(h: HijriDate | null, weekday: number): FastDay {
   }
 
   const reasons: FastReason[] = [];
-  if (weekday === 1) reasons.push({ label: 'Lundi, jour de la naissance du Prophète ﷺ', reference: 'Muslim 1162', weekly: true });
-  if (weekday === 4) reasons.push({ label: 'Jeudi, jour où les œuvres sont présentées', reference: 'Tirmidhī 747', weekly: true });
+  if (weekday === 1) reasons.push({ id: 'lundi', label: 'Lundi, jour de la naissance du Prophète ﷺ', reference: 'Muslim 1162', weekly: true });
+  if (weekday === 4) reasons.push({ id: 'jeudi', label: 'Jeudi, jour où les œuvres sont présentées', reference: 'Tirmidhī 747', weekly: true });
 
   if (h) {
     if (h.month === 12 && h.day === 9) {
-      reasons.push({ label: 'Jour de ʿArafa : expie l’année passée et l’année à venir', reference: 'Muslim 1162' });
+      reasons.push({ id: 'arafa', label: 'Jour de ʿArafa : expie l’année passée et l’année à venir', reference: 'Muslim 1162' });
     } else if (h.month === 12 && h.day <= 8) {
       reasons.push({ label: 'Dix premiers jours de Dhū l-ḥijja : les œuvres y sont les plus aimées d’Allah', reference: 'Bukhārī 969' });
     }
     if (h.month === 1 && h.day === 10) {
-      reasons.push({ label: 'ʿĀshūrāʾ : expie l’année passée', reference: 'Muslim 1162' });
+      reasons.push({ id: 'achoura', label: 'ʿĀshūrāʾ : expie l’année passée', reference: 'Muslim 1162' });
     } else if (h.month === 1 && h.day === 9) {
-      reasons.push({ label: 'Tāsūʿāʾ, la veille de ʿĀshūrāʾ', reference: 'Muslim 1134' });
+      reasons.push({ id: 'tasua', label: 'Tāsūʿāʾ, la veille de ʿĀshūrāʾ', reference: 'Muslim 1134' });
     } else if (h.month === 1) {
       reasons.push({ label: 'Muḥarram, le mois d’Allah : le meilleur jeûne après Ramaḍān', reference: 'Muslim 1163' });
     }
     if (h.day >= 13 && h.day <= 15) {
-      reasons.push({ label: 'Jours blancs (13, 14 et 15 du mois)', reference: 'Tirmidhī 761 ; Nasāʾī 2422' });
+      reasons.push({ id: 'jours-blancs', label: 'Jours blancs (13, 14 et 15 du mois)', reference: 'Tirmidhī 761 ; Nasāʾī 2422' });
     }
     if (h.month === 10) {
       reasons.push({ label: 'Six jours de Shawwāl : comme un jeûne de toute l’année avec Ramaḍān', reference: 'Muslim 1164' });

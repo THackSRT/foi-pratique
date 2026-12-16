@@ -52,6 +52,9 @@ const routes: RouteObject[] = [
   page('aumone', async () => ({ Component: (await aumone()).AumoneDayPage })),
   page('aumone/historique', async () => ({ Component: (await aumone()).AumoneHistoryPage })),
   page('jeune', async () => ({ Component: (await jeune()).JeuneDayPage })),
+  page('jeune/suivi', async () => ({
+    Component: (await import('../features/jeune/JeunePlanPage')).JeunePlanPage,
+  })),
   page('jeune/calendrier', async () => ({ Component: (await jeune()).JeuneCalendarPage })),
   page('jeune/rattrapage', async () => ({ Component: (await jeune()).JeuneDebtPage })),
   page('journal', async () => ({ Component: (await journal()).JournalDayPage })),

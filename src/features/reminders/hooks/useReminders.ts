@@ -11,5 +11,6 @@ export function useReminders() {
     removeCustom: reminderStore.removeCustom,
     setPaused: reminderStore.setPaused,
     setPrayer: reminderStore.setPrayer,
+    setFasting: reminderStore.setFasting,
   };
 }

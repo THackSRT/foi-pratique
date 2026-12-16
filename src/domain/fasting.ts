@@ -46,7 +46,7 @@ export function fastPatch(type: FastType | null, weekday: number): Record<string
 
 // ---------- Jours à rattraper ----------
 
-/** Document synchronisé : jours dus au point de départ, compté depuis `since`. */
+/** Jours dus au point de départ, comptés depuis `since`. */
 export interface FastingDebt {
   /** Jours dus à la date `since`, avant ce que le journal ajoute ou retire. */
   owed: number;
@@ -58,11 +58,71 @@ export const MAX_OWED = 9999;
 /** Sans point de départ réglé, le journal est compté sur cette durée. */
 export const DEFAULT_LOOKBACK_DAYS = 400;
 
-export function loadFastingDebt(raw: unknown): FastingDebt {
-  const r = (raw ?? {}) as Partial<FastingDebt>;
+// ---------- Mes jeûnes : ceux que l'on s'engage à faire ----------
+
+export type FastKind = 'lundi' | 'jeudi' | 'jours-blancs' | 'arafa' | 'achoura' | 'shawwal';
+
+export interface FastKindInfo {
+  id: FastKind;
+  label: string;
+  hint: string;
+  reference: string;
+  /** Raisons du calendrier (domain/hijri) qui rendent un jour « prévu » ; vide = objectif sur le mois. */
+  reasons: string[];
+}
+
+export const FAST_KINDS: FastKindInfo[] = [
+  { id: 'lundi', label: 'Lundi', hint: 'Chaque semaine', reference: 'Muslim 1162', reasons: ['lundi'] },
+  { id: 'jeudi', label: 'Jeudi', hint: 'Chaque semaine', reference: 'Tirmidhī 747', reasons: ['jeudi'] },
+  {
+    id: 'jours-blancs',
+    label: 'Jours blancs',
+    hint: 'Les 13, 14 et 15 de chaque mois hégirien',
+    reference: 'Tirmidhī 761 ; Nasāʾī 2422',
+    reasons: ['jours-blancs'],
+  },
+  { id: 'arafa', label: 'Jour de ʿArafa', hint: '9 Dhū l-ḥijja', reference: 'Muslim 1162', reasons: ['arafa'] },
+  {
+    id: 'achoura',
+    label: 'Tāsūʿāʾ et ʿĀshūrāʾ',
+    hint: '9 et 10 Muḥarram',
+    reference: 'Muslim 1162 ; Muslim 1134',
+    reasons: ['tasua', 'achoura'],
+  },
+  {
+    id: 'shawwal',
+    label: 'Six jours de Shawwāl',
+    hint: 'Au choix dans le mois, après l’ʿĪd',
+    reference: 'Muslim 1164',
+    reasons: [],
+  },
+];
+
+export type FastingPlan = Record<FastKind, boolean>;
+
+export const EMPTY_PLAN: FastingPlan = {
+  lundi: false,
+  jeudi: false,
+  'jours-blancs': false,
+  arafa: false,
+  achoura: false,
+  shawwal: false,
+};
+
+export const hasPlan = (plan: FastingPlan) => FAST_KINDS.some((k) => plan[k.id]);
+
+/** Document synchronisé « fasting » : jours à rattraper et jeûnes choisis. */
+export interface FastingDoc extends FastingDebt {
+  plan: FastingPlan;
+}
+
+export function loadFastingDoc(raw: unknown): FastingDoc {
+  const r = (raw ?? {}) as Partial<FastingDoc>;
   const owed = typeof r.owed === 'number' && Number.isFinite(r.owed) ? Math.max(0, Math.min(MAX_OWED, Math.round(r.owed))) : 0;
   const since = typeof r.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.since) ? r.since : null;
-  return { owed, since };
+  const plan = { ...EMPTY_PLAN };
+  for (const k of FAST_KINDS) plan[k.id] = r.plan?.[k.id] === true;
+  return { owed, since, plan };
 }
 
 export interface DebtSummary {

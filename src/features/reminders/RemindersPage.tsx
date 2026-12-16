@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReminderApp } from '../../domain/reminders';
 import { Card, PageHeader } from '../../shared/ui';
 import { CustomRemindersCard } from './components/CustomRemindersCard';
+import { FastingRemindersCard } from './components/FastingRemindersCard';
 import { PermissionCard } from './components/PermissionCard';
 import { PrayerRemindersCard } from './components/PrayerRemindersCard';
 import { ReminderRow } from './components/ReminderRow';
@@ -12,7 +13,6 @@ import './reminders.css';
 const GROUPS: { app: ReminderApp; title: string }[] = [
   { app: 'prieres', title: 'Prières' },
   { app: 'dua', title: 'Invocations' },
-  { app: 'jeune', title: 'Jeûne' },
   { app: 'journal', title: 'Journal' },
   { app: 'parcours', title: 'Parcours' },
   { app: 'noms', title: '99 noms' },
@@ -41,6 +41,7 @@ export function RemindersPage() {
 
       <div className={paused ? 'reminders--paused' : ''} aria-disabled={paused}>
         <PrayerRemindersCard onEnable={onEnable} />
+        <FastingRemindersCard onEnable={onEnable} />
 
         {GROUPS.map((g) => (
           <Card key={g.app} title={g.title}>

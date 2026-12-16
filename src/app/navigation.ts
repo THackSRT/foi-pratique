@@ -159,6 +159,7 @@ export const APPS: NavApp[] = [
     ...trackApp('jeune', 'الصيام', FastIcon),
     sections: [
       { id: 'jour', label: 'Jour', title: 'Jeûne : aujourd’hui', Icon: TodayIcon, items: [{ to: '/jeune', label: 'Jour', end: true }] },
+      { id: 'suivi', label: 'Suivi', title: 'Mes jeûnes et leur suivi', Icon: WeekIcon, items: [{ to: '/jeune/suivi', label: 'Suivi' }] },
       {
         id: 'a-venir',
         label: 'À venir',

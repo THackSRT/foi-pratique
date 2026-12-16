@@ -75,16 +75,6 @@ export const DEFAULT_REMINDERS: Reminder[] = [
     app: 'prieres',
     weekdays: [5],
   },
-  {
-    id: 'jeune-veille',
-    title: 'Jeûne de demain',
-    body: 'Demain, lundi ou jeudi, le jeûne est recommandé : prévois l’intention et le suḥūr.',
-    time: '21:30',
-    enabled: false,
-    path: '/jeune',
-    app: 'jeune',
-    weekdays: [0, 3],
-  },
 ];
 
 export const WEEKDAYS: { id: number; short: string; label: string }[] = [

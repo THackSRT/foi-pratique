@@ -31,7 +31,8 @@ import { useDayLogs } from '../tracking/hooks/useDayLogs';
 import { useTrackDay } from '../tracks/hooks/useTrackDay';
 import { TrackDayLayout } from '../tracks/TrackDayLayout';
 import { useHijriOffset } from '../hijri/hijriOffset';
-import { useFastingDebt } from './fastingStores';
+import { describeReasons, plannedReasons } from '../../domain/fastingPlan';
+import { useFastingDoc } from './fastingStores';
 import '../adhkar/adhkar.css';
 import './jeune.css';
 
@@ -90,6 +91,8 @@ export function JeuneDayPage() {
   const info = fastingDay(hijri, weekday(day.date));
   const type = fastOf(day.log.values);
   const forbidden = info.status === 'interdit';
+  const { doc } = useFastingDoc();
+  const planned = plannedReasons(day.date, doc.plan, offset);
   const times = useMemo(() => computeTimes(settings, fromDateKey(day.date)), [settings, day.date]);
 
   const choose = (next: FastType | null) => day.setValues(fastPatch(next, weekday(day.date)));
@@ -106,6 +109,12 @@ export function JeuneDayPage() {
           <StatusBadge status={info.status} />
         </div>
         <DayInfo info={info} />
+        {planned.length > 0 && (
+          <p className="jeune-planned">
+            Dans mes jeûnes : {describeReasons(planned)}
+            {isFasting(type) ? ' ✓' : ''}
+          </p>
+        )}
         <p className="muted">
           Date calculée (Umm al-Qurā){offset !== 0 ? `, décalée de ${offset > 0 ? '+' : ''}${offset} j` : ''} :{' '}
           <Link to="/calendrier">régler selon ta communauté</Link>.
@@ -245,7 +254,7 @@ export function JeuneCalendarPage() {
 // ---------- Rattrapage ----------
 
 export function JeuneDebtPage() {
-  const { debt, setDebt } = useFastingDebt();
+  const { doc: debt, setDebt } = useFastingDoc();
   const { offset } = useHijriOffset();
   const today = todayKey();
   const since = debt.since ?? addDays(today, -DEFAULT_LOOKBACK_DAYS);
