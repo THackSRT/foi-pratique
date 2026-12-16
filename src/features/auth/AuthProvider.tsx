@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { env } from '../../config/env';
 import { supabase } from '../../data/supabaseClient';
 import { AuthContext, type AuthState } from './authContext';
 
@@ -28,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!supabase) throw new Error('Synchronisation non configurée');
         const { error } = await supabase.auth.signInWithOtp({
           email,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: env.siteUrl || window.location.origin },
         });
         if (error) throw error;
       },

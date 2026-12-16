@@ -42,7 +42,7 @@ export function TodayPage() {
                 Prière et ses actes : {Math.round(prayer.score * 100)} % ({prayer.acts.done} actes), compris dans la journée.
               </>
             ) : (
-              <>Coche tes prières et leurs actes dans <Link to="/">Prières</Link> : ils compteront dans la journée.</>
+              <>Coche tes prières et leurs actes dans <Link to="/suivi">Prières</Link> : ils compteront dans la journée.</>
             )}
           </p>
           <p className="today-summary__hint">

@@ -1,0 +1,112 @@
+.dua-list {
+  list-style: none;
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.dua-item {
+  padding: var(--sp-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
+}
+
+.dua-item.is-done {
+  border-color: var(--c-green-500);
+  background: var(--c-green-100);
+}
+
+.dua-item__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.dua-item__delete {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.dua-item__delete:hover {
+  background: var(--c-red-100);
+  color: var(--c-red-600);
+}
+
+.dua-item__arabic {
+  margin: var(--sp-2) 0 0;
+  font-family: var(--font-arabic);
+  font-size: 1.5rem;
+  line-height: 1.9;
+}
+
+.dua-item__note {
+  margin: var(--sp-1) 0 0;
+  white-space: pre-line;
+}
+
+.dua-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-3);
+}
+
+.dua-counter__btn {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-green-700);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.dua-counter__btn--add {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+  color: #fff;
+}
+
+.dua-counter__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dua-counter__value {
+  min-width: 5.5ch;
+  text-align: center;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dua-form {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.dua-form__arabic {
+  font-family: var(--font-arabic);
+  font-size: 1.3rem;
+}
+
+.dua-form__actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.dua-hint {
+  margin-top: var(--sp-4);
+}

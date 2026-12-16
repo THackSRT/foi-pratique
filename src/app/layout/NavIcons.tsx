@@ -85,3 +85,21 @@ export const MoreIcon = () => (
     <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
   </svg>
 );
+
+/** Mains ouvertes : l'application des invocations (dua). */
+export const DuaIcon = () => (
+  <svg {...common}>
+    <path d="M12 20c-3.5-1-6.5-3.5-7.5-7.5 0-1 .6-1.7 1.5-1.7.7 0 1.2.4 1.5 1L9 13V7.5c0-.8.6-1.5 1.3-1.5.8 0 1.2.6 1.2 1.3V5.5C11.5 4.7 12 4 12.7 4s1.3.7 1.3 1.5V7" />
+    <path d="M12 20c3.5-1 6.5-3.5 7.5-7.5 0-1-.6-1.7-1.5-1.7-.7 0-1.2.4-1.5 1L15 13" />
+  </svg>
+);
+
+/** Étoile à huit branches : les noms d'Allah. */
+export const NamesIcon = () => (
+  <svg {...common}>
+    <path d="M12 3l2.1 3.9L18.4 5.6l-.9 4.4 4 2-4 2 .9 4.4-4.3-1.3L12 21l-2.1-3.9-4.3 1.3.9-4.4-4-2 4-2-.9-4.4 4.3 1.3z" />
+  </svg>
+);
+
+/** Retour à la liste des applications. */
+export const AppsIcon = MoreIcon;

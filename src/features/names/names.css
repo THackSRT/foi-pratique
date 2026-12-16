@@ -245,10 +245,6 @@
 }
 
 /* ---------- Menu de la rubrique ---------- */
-.names-nav {
-  margin-bottom: var(--sp-4);
-}
-
 /* ---------- Nom du jour ---------- */
 .today-name {
   position: relative;
@@ -507,17 +503,6 @@
   display: block;
   height: 100%;
   background: var(--c-green-500);
-}
-
-.names-nav .tabs__tab {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  color: inherit;
-}
-
-.names-nav .tabs__tab.is-active {
-  color: #fff;
 }
 
 .today-name__translit {

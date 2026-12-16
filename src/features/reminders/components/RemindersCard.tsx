@@ -19,7 +19,7 @@ export function RemindersCard() {
 
   const test = async () => {
     const ok = await showNotification(
-      { tag: 'test', title: 'Foi & pratique', body: 'Les rappels fonctionnent sur cet appareil.', path: '/adhkar' },
+      { tag: 'test', title: 'Foi & pratique', body: 'Les rappels fonctionnent sur cet appareil.', path: '/dua' },
       (path) => navigate(path),
     );
     setTestFailed(!ok);

@@ -18,7 +18,7 @@ function textLink(step: PrayerStep) {
   const params = new URLSearchParams({ cat: step.text.category });
   if (step.text.dhikrId) params.set('id', step.text.dhikrId);
   return (
-    <Link className="prayer-step__link" to={`/adhkar?${params.toString()}`}>
+    <Link className="prayer-step__link" to={`/dua?${params.toString()}`}>
       {step.text.label} →
     </Link>
   );

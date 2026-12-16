@@ -12,7 +12,7 @@ export function SectionNav() {
         <NavLink
           key={item.to}
           to={item.to}
-          end={item.to === '/'}
+          end={item.end}
           className={({ isActive }) => `section-nav__item ${isActive ? 'is-active' : ''}`}
         >
           {item.label}

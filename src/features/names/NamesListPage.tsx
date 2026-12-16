@@ -5,7 +5,6 @@ import { searchNames, statusOf, type NameStatus } from '../../domain/names';
 import { PageHeader } from '../../shared/ui';
 import { SearchField } from '../adhkar/components/SearchField';
 import { NameCard } from './components/NameCard';
-import { NamesNav } from './components/NamesNav';
 import { useNames } from './hooks/useNames';
 import './names.css';
 
@@ -38,7 +37,6 @@ export function NamesListPage() {
   return (
     <>
       <PageHeader eyebrow="الأسماء الحسنى" title="Apprendre les noms" subtitle="Touche un nom pour voir son explication et son verset." />
-      <NamesNav />
       <SearchField value={query} onChange={setQuery} placeholder="Chercher : miséricordieux, rahman, الغفور…" label="Chercher un nom" />
       <div className="tabs" role="tablist" aria-label="Filtrer par statut">
         {FILTERS.map((f) => (

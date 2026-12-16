@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { MIN_QUIZ_POOL, namesStreak, statusOf } from '../../domain/names';
 import { Card, PageHeader } from '../../shared/ui';
-import { NamesNav } from './components/NamesNav';
 import { TodayName } from './components/TodayName';
 import { useNames } from './hooks/useNames';
 import './names.css';
@@ -15,7 +14,6 @@ export function NamesPage() {
   return (
     <>
       <PageHeader eyebrow="الأسماء الحسنى" title="Les 99 noms d’Allah" />
-      <NamesNav />
 
       {todayNames.map((n) => (
         <TodayName key={n.id} name={n} status={statusOf(state.progress[n.id])} onStatus={(s) => setStatus(n.id, s)} />

@@ -8,6 +8,8 @@ export const env = {
   supabaseAnonKey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as
     | string
     | undefined,
+  /** Adresse publique du site, où ramène le lien de connexion. Absente : l'adresse en cours. */
+  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, ''),
 };
 
 export const isSyncConfigured = Boolean(env.supabaseUrl && env.supabaseAnonKey);

@@ -1,14 +1,22 @@
+import type { CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { NAV_SECTIONS, sectionOf } from '../navigation';
+import { appOf, sectionOf } from '../navigation';
+import { AppsIcon } from './NavIcons';
 
-/** Barre du bas : quatre sections ; chacune ouvre sa première page. */
+/** Barre du bas : les sections de l'application en cours, et toujours le retour aux applications. */
 export function BottomNav() {
   const { pathname } = useLocation();
+  const app = appOf(pathname);
+  if (!app) return null;
   const active = sectionOf(pathname);
 
   return (
-    <nav className="bottom-nav" aria-label="Navigation principale">
-      {NAV_SECTIONS.map(({ id, label, title, Icon, items }) => {
+    <nav
+      className="bottom-nav"
+      aria-label={`Navigation : ${app.label}`}
+      style={{ '--nav-cols': app.sections.length + 1 } as CSSProperties}
+    >
+      {app.sections.map(({ id, label, title, Icon, items }) => {
         const isActive = active?.id === id;
         return (
           <Link
@@ -27,6 +35,14 @@ export function BottomNav() {
           </Link>
         );
       })}
+      <Link to="/" aria-label="Toutes les applications" className="bottom-nav__item bottom-nav__item--apps">
+        <span className="bottom-nav__icon">
+          <AppsIcon />
+        </span>
+        <span className="bottom-nav__label" aria-hidden="true">
+          Applications
+        </span>
+      </Link>
     </nav>
   );
 }

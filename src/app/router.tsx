@@ -1,5 +1,6 @@
 import { createBrowserRouter, createHashRouter } from 'react-router-dom';
 import { AppLayout } from './layout/AppLayout';
+import { Redirect } from './Redirect';
 import { NotFoundPage } from './NotFoundPage';
 import { RouteError } from './RouteError';
 
@@ -20,28 +21,34 @@ export const router = createRouter([
         children: [
           {
             index: true,
+            lazy: async () => ({ Component: (await import('../features/hub/HubPage')).HubPage }),
+          },
+          {
+            path: 'suivi',
             lazy: async () => ({ Component: (await import('../features/prayers/PrayersPage')).PrayersPage }),
           },
           {
-            path: 'journee',
+            path: 'suivi/pratiques',
             lazy: async () => ({ Component: (await import('../features/tracking/pages/TodayPage')).TodayPage }),
           },
           {
-            path: 'semaine',
+            path: 'suivi/invocations',
+            lazy: async () => ({ Component: (await import('../features/invocations/InvocationsPage')).InvocationsPage }),
+          },
+          {
+            path: 'suivi/semaine',
             lazy: async () => ({ Component: (await import('../features/tracking/pages/WeekPage')).WeekPage }),
           },
           {
-            path: 'parcours',
+            path: 'suivi/parcours',
             lazy: async () => ({ Component: (await import('../features/tracking/pages/RoadmapPage')).RoadmapPage }),
           },
           {
-            path: 'degres',
-            lazy: async () => ({
-              Component: (await import('../features/faith-degrees/FaithDegreesPage')).FaithDegreesPage,
-            }),
+            path: 'suivi/degres',
+            lazy: async () => ({ Component: (await import('../features/faith-degrees/FaithDegreesPage')).FaithDegreesPage }),
           },
           {
-            path: 'adhkar',
+            path: 'dua',
             lazy: async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage }),
           },
           {
@@ -76,6 +83,12 @@ export const router = createRouter([
             path: 'reglages',
             lazy: async () => ({ Component: (await import('../features/settings/SettingsPage')).SettingsPage }),
           },
+          // Anciennes adresses (application installée, notifications déjà programmées).
+          { path: 'journee', element: <Redirect to="/suivi/pratiques" /> },
+          { path: 'semaine', element: <Redirect to="/suivi/semaine" /> },
+          { path: 'parcours', element: <Redirect to="/suivi/parcours" /> },
+          { path: 'degres', element: <Redirect to="/suivi/degres" /> },
+          { path: 'adhkar', element: <Redirect to="/dua" /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

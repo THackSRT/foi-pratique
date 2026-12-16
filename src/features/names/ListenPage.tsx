@@ -3,7 +3,6 @@ import { NAMES } from '../../content/names';
 import { activeNameAt, STARTS } from './activeName';
 import { PageHeader } from '../../shared/ui';
 import { fullTrackUrl, nameAudio } from './nameAudio';
-import { NamesNav } from './components/NamesNav';
 import './names.css';
 
 export function ListenPage() {
@@ -36,7 +35,6 @@ export function ListenPage() {
         title="Écouter les 99 noms"
         subtitle="Le nom prononcé se surligne pendant la lecture. Touche un nom pour y aller."
       />
-      <NamesNav />
       <div className="names-player">
         <audio
           ref={audioRef}

@@ -3,7 +3,6 @@ import { NAMES } from '../../content/names';
 import { namesStreak, statusOf, upcomingReviews } from '../../domain/names';
 import { formatWeekdayShort } from '../../shared/lib/date';
 import { Card, PageHeader, ProgressRing } from '../../shared/ui';
-import { NamesNav } from './components/NamesNav';
 import { useNames } from './hooks/useNames';
 import './names.css';
 
@@ -17,7 +16,6 @@ export function NamesProgressPage() {
   return (
     <>
       <PageHeader eyebrow="الأسماء الحسنى" title="Ma progression" />
-      <NamesNav />
 
       <Card>
         <div className="names-progress">

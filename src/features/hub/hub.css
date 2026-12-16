@@ -1,0 +1,101 @@
+.hub-apps,
+.hub-tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.hub-app {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  overflow: hidden;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--c-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hub-app:active {
+  transform: scale(0.99);
+}
+
+.hub-app__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--c-green-700);
+  color: #fff;
+}
+
+.hub-app__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.hub-app__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  z-index: 1;
+}
+
+.hub-app__text strong {
+  font-size: var(--fs-lg);
+}
+
+.hub-app__text span {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Calligraphie décorative en filigrane. */
+.hub-app__mark {
+  position: absolute;
+  inset-inline-end: var(--sp-3);
+  bottom: -6px;
+  font-family: var(--font-arabic);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--c-gold-600);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.hub-tools__title {
+  margin: var(--sp-6) 0 var(--sp-3);
+  font-size: var(--fs-md);
+  color: var(--c-muted);
+}
+
+.hub-tool {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.hub-tool span {
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+@media (min-width: 700px) {
+  .hub-apps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

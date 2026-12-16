@@ -5,7 +5,7 @@ export function NotFoundPage() {
   return (
     <>
       <PageHeader title="Page introuvable" subtitle="Cette page n’existe pas." />
-      <Link to="/">Revenir à la journée</Link>
+      <Link to="/">Revenir aux applications</Link>
     </>
   );
 }

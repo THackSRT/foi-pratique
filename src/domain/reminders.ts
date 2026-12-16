@@ -17,7 +17,7 @@ export const DEFAULT_REMINDERS: Reminder[] = [
     body: 'C’est le moment des évocations du matin.',
     time: '06:30',
     enabled: false,
-    path: '/adhkar?cat=matin-soir',
+    path: '/dua?cat=matin-soir',
   },
   {
     id: 'soir',
@@ -25,7 +25,7 @@ export const DEFAULT_REMINDERS: Reminder[] = [
     body: 'C’est le moment des évocations du soir.',
     time: '17:30',
     enabled: false,
-    path: '/adhkar?cat=matin-soir',
+    path: '/dua?cat=matin-soir',
   },
   {
     id: 'nom',
@@ -41,7 +41,7 @@ export const DEFAULT_REMINDERS: Reminder[] = [
     body: 'Coche ce que tu as accompli aujourd’hui.',
     time: '21:00',
     enabled: false,
-    path: '/journee',
+    path: '/suivi/pratiques',
   },
   {
     id: 'coucher',
@@ -49,7 +49,7 @@ export const DEFAULT_REMINDERS: Reminder[] = [
     body: 'Verset du Trône, sourates protectrices et invocations avant de dormir.',
     time: '22:30',
     enabled: false,
-    path: '/adhkar?cat=sommeil',
+    path: '/dua?cat=sommeil',
   },
 ];
 

@@ -11,12 +11,12 @@ import './adhkar.css';
 const DEFAULT_CATEGORY: DhikrCategory = 'apres-priere';
 
 export function AdhkarPage() {
-  // La catégorie vit dans l'adresse (#/adhkar?cat=matin-soir) : une notification peut ouvrir la bonne.
+  // La catégorie vit dans l'adresse (#/dua?cat=matin-soir) : une notification peut ouvrir la bonne.
   const [params, setParams] = useSearchParams();
   const raw = params.get('cat');
   const category = isDhikrCategory(raw) ? raw : DEFAULT_CATEGORY;
   const [query, setQuery] = useState('');
-  // #/adhkar?cat=…&id=… : fait défiler jusqu'à la formule visée (lien depuis le suivi des prières).
+  // #/dua?cat=…&id=… : fait défiler jusqu'à la formule visée (lien depuis le suivi des prières).
   const target = params.get('id');
 
   useEffect(() => {
