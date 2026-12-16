@@ -1,23 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ADHKAR, DHIKR_CATEGORIES, isDhikrCategory } from '../../content/adhkar';
 import { searchAdhkar } from '../../domain/adhkarSearch';
-import type { DhikrCategory } from '../../domain/types';
 import { PageHeader } from '../../shared/ui';
 import { DhikrCard } from './components/DhikrCard';
 import { SearchField } from './components/SearchField';
 import './adhkar.css';
 
-const DEFAULT_CATEGORY: DhikrCategory = 'apres-priere';
+const DEFAULT_CATEGORY = 'apres-priere';
 
 export function AdhkarPage() {
-  // La catégorie vit dans l'adresse (#/dua?cat=matin-soir) : une notification peut ouvrir la bonne.
-  const [params, setParams] = useSearchParams();
-  const raw = params.get('cat');
-  const category = isDhikrCategory(raw) ? raw : DEFAULT_CATEGORY;
-  const [query, setQuery] = useState('');
-  // #/dua?cat=…&id=… : fait défiler jusqu'à la formule visée (lien depuis le suivi des prières).
+  // La catégorie vit dans l'adresse (#/dua/matin-soir) : une notification peut ouvrir la bonne.
+  const { cat } = useParams();
+  const [params] = useSearchParams();
+  // #/dua/…?id=… : fait défiler jusqu'à la formule visée (lien depuis le suivi des prières).
   const target = params.get('id');
+  const category = isDhikrCategory(cat ?? null) ? cat : undefined;
+  // La recherche appartient à la catégorie ouverte : en changer la referme.
+  const [search, setSearch] = useState({ category, text: '' });
+  const query = search.category === category ? search.text : '';
+  const setQuery = (text: string) => setSearch({ category, text });
 
   useEffect(() => {
     if (!target) return;
@@ -27,12 +29,16 @@ export function AdhkarPage() {
 
   const results = useMemo(() => searchAdhkar(ADHKAR, query), [query]);
   const searching = query.trim().length > 0;
-  const items = ADHKAR.filter((d) => d.category === category);
 
-  const selectCategory = (id: DhikrCategory) => {
-    setQuery('');
-    setParams({ cat: id }, { replace: true });
-  };
+  // Ancienne adresse (/dua?cat=…) ou catégorie inconnue : on ouvre une vraie catégorie.
+  if (!category) {
+    const legacy = params.get('cat');
+    const to = isDhikrCategory(legacy) ? legacy : DEFAULT_CATEGORY;
+    return <Navigate to={{ pathname: `/dua/${to}`, search: target ? `?id=${encodeURIComponent(target)}` : '' }} replace />;
+  }
+
+  const items = ADHKAR.filter((d) => d.category === category);
+  const categoryLabel = DHIKR_CATEGORIES.find((c) => c.id === category)?.label;
 
   return (
     <>
@@ -57,22 +63,8 @@ export function AdhkarPage() {
         </section>
       ) : (
         <>
-          <div className="tabs" role="tablist" aria-label="Catégories">
-            {DHIKR_CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={category === c.id}
-                className={`tabs__tab ${category === c.id ? 'is-active' : ''}`}
-                onClick={() => selectCategory(c.id)}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-
-          <div role="tabpanel">
+          <h2 className="adhkar__category">{categoryLabel}</h2>
+          <div>
             {items.map((d) => (
               <DhikrCard key={d.id} dhikr={d} highlighted={d.id === target} />
             ))}

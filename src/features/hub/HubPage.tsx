@@ -7,7 +7,7 @@ import './hub.css';
 export function HubPage() {
   return (
     <>
-      <PageHeader eyebrow="إيمان" title="Mes applications" subtitle="Choisis une application. Tu reviens ici à tout moment avec le bouton « Applications »." />
+      <PageHeader eyebrow="إيمان" title="Mes applications" subtitle="Choisis une application. Tu reviens ici à tout moment avec le bouton en haut à droite." />
 
       <ul className="hub-apps">
         {APPS.map((app) => (

@@ -52,6 +52,10 @@ export const router = createRouter([
             lazy: async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage }),
           },
           {
+            path: 'dua/:cat',
+            lazy: async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage }),
+          },
+          {
             path: 'noms',
             lazy: async () => ({ Component: (await import('../features/names/NamesPage')).NamesPage }),
           },

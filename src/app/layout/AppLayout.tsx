@@ -4,7 +4,7 @@ import { appOf } from '../navigation';
 import { BottomNav } from './BottomNav';
 import { SectionNav } from './SectionNav';
 import { useScrollToTop } from './useScrollToTop';
-import { AppsIcon, SettingsIcon } from './NavIcons';
+import { AppsIcon } from './NavIcons';
 import './layout.css';
 
 export function AppLayout() {
@@ -29,9 +29,6 @@ export function AppLayout() {
               <AppsIcon />
             </Link>
           )}
-          <Link to="/reglages" className="topbar__icon" aria-label="Réglages">
-            <SettingsIcon />
-          </Link>
         </div>
       </header>
       <main className={`app__main ${app ? '' : 'app__main--plain'}`}>

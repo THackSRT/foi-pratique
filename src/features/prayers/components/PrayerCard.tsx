@@ -15,10 +15,9 @@ interface Props {
 
 function textLink(step: PrayerStep) {
   if (!step.text) return null;
-  const params = new URLSearchParams({ cat: step.text.category });
-  if (step.text.dhikrId) params.set('id', step.text.dhikrId);
+  const search = step.text.dhikrId ? `?id=${encodeURIComponent(step.text.dhikrId)}` : '';
   return (
-    <Link className="prayer-step__link" to={`/dua?${params.toString()}`}>
+    <Link className="prayer-step__link" to={`/dua/${step.text.category}${search}`}>
       {step.text.label} →
     </Link>
   );

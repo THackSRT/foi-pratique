@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { AdhkarIcon, DuaIcon, NamesIcon, PrayerIcon, RoadmapIcon } from './layout/NavIcons';
+import { AdhkarIcon, BookIcon, DuaIcon, NamesIcon, PrayerIcon, RoadmapIcon } from './layout/NavIcons';
 
 export interface NavLinkItem {
   to: string;
@@ -43,14 +43,20 @@ export const APPS: NavApp[] = [
       {
         id: 'jour',
         label: 'Aujourd’hui',
-        title: 'Aujourd’hui : prières, pratiques et invocations',
+        title: 'Aujourd’hui : prières, pratiques et semaine',
         Icon: PrayerIcon,
         items: [
           { to: '/suivi', label: 'Prières', end: true },
           { to: '/suivi/pratiques', label: 'Pratiques' },
-          { to: '/suivi/invocations', label: 'Invocations' },
           { to: '/suivi/semaine', label: 'Semaine' },
         ],
+      },
+      {
+        id: 'invocations',
+        label: 'Invocations',
+        title: 'Mes invocations',
+        Icon: DuaIcon,
+        items: [{ to: '/suivi/invocations', label: 'Mes invocations' }],
       },
       {
         id: 'progres',
@@ -73,11 +79,37 @@ export const APPS: NavApp[] = [
     Icon: DuaIcon,
     sections: [
       {
-        id: 'dua',
-        label: 'Dua',
-        title: 'Adhkār et invocations',
+        id: 'priere',
+        label: 'Prière',
+        title: 'Invocations autour de la prière',
+        Icon: PrayerIcon,
+        items: [
+          { to: '/dua/apres-priere', label: 'Après la prière' },
+          { to: '/dua/matin-soir', label: 'Matin et soir' },
+          { to: '/dua/ablutions-mosquee', label: 'Ablutions' },
+        ],
+      },
+      {
+        id: 'quotidien',
+        label: 'Quotidien',
+        title: 'Invocations du quotidien',
         Icon: AdhkarIcon,
-        items: [{ to: '/dua', label: 'Invocations', end: true }],
+        items: [
+          { to: '/dua/sommeil', label: 'Sommeil' },
+          { to: '/dua/maison-repas', label: 'Maison et repas' },
+          { to: '/dua/voyage-nature', label: 'Voyage' },
+        ],
+      },
+      {
+        id: 'vie',
+        label: 'Vie',
+        title: 'Épreuves, relations et invocations générales',
+        Icon: DuaIcon,
+        items: [
+          { to: '/dua/epreuves', label: 'Épreuves' },
+          { to: '/dua/relations', label: 'Relations' },
+          { to: '/dua/generales', label: 'Générales' },
+        ],
       },
     ],
   },
@@ -89,17 +121,25 @@ export const APPS: NavApp[] = [
     mark: 'الأسماء الحسنى',
     Icon: NamesIcon,
     sections: [
+      { id: 'aujourdhui', label: 'Aujourd’hui', title: 'Nom du jour', Icon: NamesIcon, items: [{ to: '/noms', label: 'Aujourd’hui', end: true }] },
       {
-        id: 'noms',
-        label: '99 noms',
-        title: 'Les 99 noms d’Allah',
-        Icon: NamesIcon,
+        id: 'apprendre',
+        label: 'Apprendre',
+        title: 'Apprendre et écouter les noms',
+        Icon: BookIcon,
         items: [
-          { to: '/noms', label: 'Aujourd’hui', end: true },
-          { to: '/noms/liste', label: 'Apprendre' },
-          { to: '/noms/quiz', label: 'Réviser' },
-          { to: '/noms/progres', label: 'Progrès' },
+          { to: '/noms/liste', label: 'Les 99 noms' },
           { to: '/noms/ecoute', label: 'Écouter' },
+        ],
+      },
+      {
+        id: 'reviser',
+        label: 'Réviser',
+        title: 'Réviser et suivre ma progression',
+        Icon: RoadmapIcon,
+        items: [
+          { to: '/noms/quiz', label: 'Questionnaire' },
+          { to: '/noms/progres', label: 'Progrès' },
         ],
       },
     ],
