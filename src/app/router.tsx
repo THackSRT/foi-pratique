@@ -55,7 +55,7 @@ const routes: RouteObject[] = [
   page('jeune/suivi', async () => ({
     Component: (await import('../features/jeune/JeunePlanPage')).JeunePlanPage,
   })),
-  page('jeune/calendrier', async () => ({ Component: (await jeune()).JeuneCalendarPage })),
+  page('jeune/semaine', async () => ({ Component: (await jeune()).JeuneWeekPage })),
   page('jeune/rattrapage', async () => ({ Component: (await jeune()).JeuneDebtPage })),
   page('journal', async () => ({ Component: (await journal()).JournalDayPage })),
   page('journal/semaine', async () => ({ Component: (await journal()).JournalWeekPage })),
@@ -84,6 +84,7 @@ const routes: RouteObject[] = [
   page('reglages', async () => ({ Component: (await import('../features/settings/SettingsPage')).SettingsPage })),
 
   // ---------- Anciennes adresses (application installée, notifications déjà programmées) ----------
+  { path: 'jeune/calendrier', element: <Redirect to="/jeune/suivi" /> },
   { path: 'surerogatoires', element: <Redirect to="/prieres/surerogatoires" /> },
   { path: 'surerogatoires/semaine', element: <Redirect to="/prieres/semaine" /> },
   { path: 'suivi', element: <Redirect to="/prieres" /> },

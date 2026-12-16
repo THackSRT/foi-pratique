@@ -160,3 +160,39 @@ export function correctedDebt(
   const owed = clean - summary.missed + summary.madeUp;
   return owed >= 0 && owed <= MAX_OWED ? { owed, since } : { owed: clean, since: restart };
 }
+
+// ---------- Avant, pendant et après le jeûne ----------
+
+export interface FastStep {
+  id: string;
+  when: 'avant' | 'pendant' | 'apres';
+  label: string;
+  reference: string;
+  /** Formule liée dans l'application Invocations. */
+  link?: { to: string; label: string };
+}
+
+/** Actes qui accompagnent le jeûne : notés pour soi, hors score du parcours. */
+export const FAST_STEPS: FastStep[] = [
+  {
+    id: 'intention',
+    when: 'avant',
+    label: 'Intention de jeûner (avant l’aube pour un jeûne obligatoire)',
+    reference: 'Abū Dāwūd 2454 ; Nasāʾī 2331',
+  },
+  { id: 'suhur', when: 'avant', label: 'Repas de l’aube (suḥūr)', reference: 'Bukhārī 1923 ; Muslim 1095' },
+  { id: 'langue', when: 'pendant', label: 'Préserver sa langue : ni mensonge ni dispute', reference: 'Bukhārī 1903 ; Bukhārī 1904' },
+  { id: 'coran', when: 'pendant', label: 'Lire du Coran', reference: 'al-Baqara 2:185' },
+  { id: 'hate', when: 'apres', label: 'Rompre dès le coucher du soleil', reference: 'Bukhārī 1957 ; Muslim 1098' },
+  { id: 'dattes', when: 'apres', label: 'Rompre avec des dattes, sinon de l’eau', reference: 'Abū Dāwūd 2356 ; Tirmidhī 696' },
+  {
+    id: 'dua',
+    when: 'apres',
+    label: 'Invocation de la rupture',
+    reference: 'Abū Dāwūd 2357',
+    link: { to: '/dua/maison-repas?id=iftar', label: 'Lire l’invocation' },
+  },
+  { id: 'nourrir', when: 'apres', label: 'Nourrir un jeûneur', reference: 'Tirmidhī 807' },
+];
+
+export const fastStepKey = (id: string) => `jeune.etape.${id}`;

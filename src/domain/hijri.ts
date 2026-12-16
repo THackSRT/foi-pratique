@@ -172,6 +172,13 @@ export const eventOf = (h: HijriDate | null) =>
 
 export type FastStatus = 'ramadan' | 'interdit' | 'recommande' | 'ordinaire';
 
+export const FAST_STATUS_LABEL: Record<FastStatus, string> = {
+  ramadan: 'Ramaḍān',
+  interdit: 'Jeûne interdit',
+  recommande: 'Jeûne recommandé',
+  ordinaire: 'Jour ordinaire',
+};
+
 export interface FastReason {
   label: string;
   reference: string;

@@ -60,7 +60,7 @@ src/
 │   ├── prayers/             Application Prières
 │   ├── invocations/         Application Invocations (dont invocations personnelles)
 │   ├── aumone/              Application Aumône
-│   ├── jeune/               Application Jeûne : jour, suivi, jours à venir, rattrapage
+│   ├── jeune/               Application Jeûne : jour, semaine, suivi, rattrapage
 │   ├── calendar/            Application Calendrier : mois hégirien, événements, conversion
 │   ├── hijri/               Date hégirienne et décalage, communs à toutes les applications
 │   ├── journal/             Application Journal : bilans du soir et de la semaine

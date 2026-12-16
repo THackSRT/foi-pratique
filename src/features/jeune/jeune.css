@@ -58,67 +58,6 @@
   border-radius: var(--radius-sm);
 }
 
-.jeune-choices {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--sp-2);
-}
-
-.jeune-choice {
-  display: flex;
-  gap: var(--sp-3);
-  align-items: flex-start;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--c-line);
-  cursor: pointer;
-}
-
-.jeune-choice:has(input:checked) {
-  border-color: var(--c-green-500);
-  background: var(--c-green-100);
-}
-
-.jeune-choice:has(input:disabled) {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.jeune-choice input {
-  margin-top: 0.25em;
-}
-
-.jeune-choice__text {
-  display: grid;
-  gap: 0.1em;
-}
-
-.jeune-times {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-3);
-  margin: 0;
-}
-
-.jeune-times div {
-  display: grid;
-  gap: 0.1em;
-}
-
-.jeune-times dt {
-  font-size: var(--fs-sm);
-  color: var(--c-muted);
-}
-
-.jeune-times dd {
-  margin: 0;
-  font-size: var(--fs-xl);
-  color: var(--c-green-700);
-  font-weight: 600;
-}
-
 .jeune-periods {
   list-style: none;
   margin: 0;
@@ -247,5 +186,120 @@
 .jeune-planned {
   margin: var(--sp-3) 0 0;
   font-weight: 600;
+  color: var(--c-green-700);
+}
+
+/* ---------- Carte du jeûne (modèle : carte d'une prière) ---------- */
+
+.fast.is-surerogatoire,
+.fast.is-ramadan,
+.fast.is-rattrapage {
+  box-shadow: 0 0 0 2px var(--c-green-500), var(--shadow);
+}
+
+.fast--interdit {
+  box-shadow: 0 0 0 2px var(--c-red-600), var(--shadow);
+}
+
+.fast__times .prayer__time {
+  font-size: var(--fs-md);
+}
+
+.fast__planned {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-green-700);
+}
+
+.fast__reasons {
+  margin: 0 0 var(--sp-3);
+  padding-left: 1.1em;
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}
+
+.fast .jeune-warning {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.fast__forbidden {
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--c-red-100);
+  color: var(--c-red-600);
+  font-weight: 600;
+}
+
+.fast__option.is-rattrapage.is-selected {
+  background: var(--c-green-500);
+}
+
+.fast__option.is-manque.is-selected {
+  background: var(--c-red-600);
+}
+
+.fast__hint {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+/* ---------- Semaine ---------- */
+
+.fast-week {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+}
+
+.fast-week__day {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.fast-week__day.is-today .fast-week__mark {
+  box-shadow: 0 0 0 2px var(--c-gold-600);
+}
+
+.fast-week__text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  font-size: var(--fs-sm);
+}
+
+.fast-week__mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--c-line);
+  color: var(--c-muted);
+  font-weight: 700;
+}
+
+.fast-week__mark.is-done {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+  color: #fff;
+}
+
+.fast-week__mark.is-missed {
+  background: var(--c-red-100);
+  border-color: var(--c-red-600);
+  color: var(--c-red-600);
+}
+
+.fast-week__link {
+  font-size: var(--fs-sm);
   color: var(--c-green-700);
 }

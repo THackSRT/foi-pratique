@@ -9,8 +9,8 @@ import {
   shawwalDone,
   upcomingPlanned,
 } from '../../domain/fastingPlan';
-import { formatHijri, HIJRI_MONTHS, hijriMonthDates, hijriOf } from '../../domain/hijri';
-import { addDays, dateRange, daysBetween, formatLong, todayKey } from '../../shared/lib/date';
+import { FAST_STATUS_LABEL as STATUS_LABEL, fastingPeriods, formatHijri, HIJRI_MONTHS, hijriMonthDates, hijriOf } from '../../domain/hijri';
+import { addDays, dateRange, daysBetween, formatLong, fromDateKey, todayKey, weekday } from '../../shared/lib/date';
 import { Card, PageHeader, ProgressBar } from '../../shared/ui';
 import { useHijriOffset } from '../hijri/hijriOffset';
 import { FastingRemindersCard } from '../reminders/components/FastingRemindersCard';
@@ -20,6 +20,9 @@ import { useFastingDoc } from './fastingStores';
 import './jeune.css';
 
 const HISTORY_DAYS = 90;
+const PERIOD_DAYS = 120;
+const shortDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const formatShort = (key: string) => shortDate.format(fromDateKey(key));
 const RECENT_COUNT = 10;
 
 const pct = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
@@ -58,6 +61,11 @@ export function JeunePlanPage() {
   const todayPlanned = days.find((d) => d.date === today);
   const upcoming = active ? upcomingPlanned(today, plan, offset, 5) : [];
   const shawwalCount = shawwal ? shawwalDone(shawwal.dates, shawwalLogs) : 0;
+  const periods = fastingPeriods(dateRange(today, addDays(today, PERIOD_DAYS - 1)), offset, weekday);
+  const hijriLabel = (key: string) => {
+    const h = hijriOf(key, offset);
+    return h ? formatHijri(h) : '';
+  };
 
   return (
     <>
@@ -187,6 +195,28 @@ export function JeunePlanPage() {
 
           <FastingRemindersCard />
         </>
+      )}
+
+      {periods.length > 0 && (
+        <Card title="Dans les prochains mois">
+          <ul className="jeune-periods">
+            {periods.map((p) => (
+              <li key={`${p.reason.label}-${p.from}`} className="jeune-period">
+                <span className="jeune-period__when">
+                  <span>{p.from === p.to ? formatShort(p.from) : `${formatShort(p.from)} → ${formatShort(p.to)}`}</span>
+                  <span>{p.from === p.to ? hijriLabel(p.from) : `${hijriLabel(p.from)} → ${hijriLabel(p.to)}`}</span>
+                </span>
+                <strong>{p.reason.label}</strong>
+                <span className="jeune-ref">
+                  {STATUS_LABEL[p.status]} · {p.reason.reference}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="muted">
+            Le mois en grille et le réglage du décalage sont dans l’application <Link to="/calendrier">Calendrier</Link>.
+          </p>
+        </Card>
       )}
     </>
   );

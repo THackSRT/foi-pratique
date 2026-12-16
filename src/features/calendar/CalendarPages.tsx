@@ -5,6 +5,7 @@ import { describeReasons, plannedReasons } from '../../domain/fastingPlan';
 import {
   eventOf,
   eventsIn,
+  FAST_STATUS_LABEL,
   fastingDay,
   formatHijri,
   gregorianOf,
@@ -25,12 +26,7 @@ import '../tracking/tracking.css';
 import './calendar.css';
 
 const WEEKDAY_HEAD = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const STATUS_LABEL: Record<FastStatus, string> = {
-  ramadan: 'Ramaḍān',
-  interdit: 'Jeûne interdit',
-  recommande: 'Jeûne recommandé',
-  ordinaire: 'Jour ordinaire',
-};
+const STATUS_LABEL = FAST_STATUS_LABEL;
 
 const fullDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -312,7 +308,7 @@ export function CalendarEventsPage() {
         </ul>
         <p className="muted">
           Seules les dates établies par le Coran et la Sunna authentique sont listées. Les jours de jeûne recommandés
-          (jours blancs, lundi, jeudi…) sont dans l’application <Link to="/jeune/calendrier">Jeûne</Link>.
+          (jours blancs, lundi, jeudi…) sont dans l’application <Link to="/jeune/suivi">Jeûne</Link>.
         </p>
       </Card>
 

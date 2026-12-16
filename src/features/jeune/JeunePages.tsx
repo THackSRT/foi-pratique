@@ -1,255 +1,177 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { INVOCATIONS } from '../../content/invocations';
 import {
   DEFAULT_LOOKBACK_DAYS,
   debtSummary,
   FAST_TYPES,
   fastOf,
   fastPatch,
+  fastStepKey,
   isFasting,
   correctedDebt,
   type FastType,
 } from '../../domain/fasting';
-import {
-  FASTING_SUNNAS,
-  fastingDay,
-  fastingPeriods,
-  formatHijri,
-  hijriOf,
-  hijriSupported,
-  RAMADAN,
-  type FastDay,
-  type FastStatus,
-} from '../../domain/hijri';
-import { computeTimes } from '../../domain/prayerTimes';
+import { describeReasons, plannedDays, plannedReasons, planStats } from '../../domain/fastingPlan';
+import { FAST_STATUS_LABEL as STATUS_LABEL, fastingDay, formatHijri, hijriMonthDates, hijriOf, RAMADAN } from '../../domain/hijri';
+import { computeTimes, hasLocation } from '../../domain/prayerTimes';
 import { addDays, dateRange, fromDateKey, todayKey, weekday } from '../../shared/lib/date';
-import { Card, PageHeader } from '../../shared/ui';
-import { DhikrCard } from '../adhkar/components/DhikrCard';
+import { Card, PageHeader, ProgressRing } from '../../shared/ui';
+import { useHijriOffset } from '../hijri/hijriOffset';
+import { useNow } from '../prayers/hooks/useNow';
 import { usePrayerSettings } from '../prayers/hooks/usePrayerSettings';
 import { useDayLogs } from '../tracking/hooks/useDayLogs';
 import { useTrackDay } from '../tracks/hooks/useTrackDay';
 import { TrackDayLayout } from '../tracks/TrackDayLayout';
-import { useHijriOffset } from '../hijri/hijriOffset';
-import { describeReasons, plannedReasons } from '../../domain/fastingPlan';
+import { TrackWeekPage } from '../tracks/TrackWeekPage';
+import { FastBanner } from './components/FastBanner';
+import { FastCard } from './components/FastCard';
 import { useFastingDoc } from './fastingStores';
-import '../adhkar/adhkar.css';
+import '../prayers/prayers.css';
 import './jeune.css';
-
-const STATUS_LABEL: Record<FastStatus, string> = {
-  ramadan: 'Ramaḍān',
-  interdit: 'Jeûne interdit',
-  recommande: 'Jeûne recommandé',
-  ordinaire: 'Jour ordinaire',
-};
-
-const hour = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
-const shortDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-const formatShort = (key: string) => shortDate.format(fromDateKey(key));
-
-const IFTAR = INVOCATIONS.find((d) => d.id === 'iftar');
-
-function StatusBadge({ status }: { status: FastStatus }) {
-  return <span className={`jeune-status jeune-status--${status}`}>{STATUS_LABEL[status]}</span>;
-}
-
-function DayInfo({ info }: { info: FastDay }) {
-  return (
-    <>
-      {info.reasons.length > 0 && (
-        <ul className="jeune-reasons">
-          {info.reasons.map((r) => (
-            <li key={r.label}>
-              <span>{r.label}</span>
-              <span className="jeune-ref">{r.reference}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {info.warning && (
-        <p className="jeune-warning">
-          {info.warning.label} <span className="jeune-ref">{info.warning.reference}</span>
-        </p>
-      )}
-    </>
-  );
-}
-
-/** Choix proposés selon le jour : Ramaḍān ou non. Un choix déjà noté reste toujours visible. */
-function choicesFor(status: FastStatus, current: FastType | null): FastType[] {
-  const base: FastType[] = status === 'ramadan' ? ['ramadan', 'manque'] : ['surerogatoire', 'rattrapage'];
-  return current && !base.includes(current) ? [...base, current] : base;
-}
 
 // ---------- Jour ----------
 
+/** Le jeûne du jour, sur le modèle de la page Prières. */
 export function JeuneDayPage() {
   const day = useTrackDay('jeune');
   const { offset } = useHijriOffset();
   const { settings } = usePrayerSettings();
+  const { doc } = useFastingDoc();
+  const now = useNow();
+  const isToday = day.date === todayKey(now);
+
   const hijri = hijriOf(day.date, offset);
   const info = fastingDay(hijri, weekday(day.date));
   const type = fastOf(day.log.values);
-  const forbidden = info.status === 'interdit';
-  const { doc } = useFastingDoc();
-  const planned = plannedReasons(day.date, doc.plan, offset);
+  const planned = describeReasons(plannedReasons(day.date, doc.plan, offset));
   const times = useMemo(() => computeTimes(settings, fromDateKey(day.date)), [settings, day.date]);
 
-  const choose = (next: FastType | null) => day.setValues(fastPatch(next, weekday(day.date)));
+  // Mois hégirien du jour affiché : jeûnes notés et jeûnes prévus faits.
+  const month = hijriMonthDates(day.date, offset).filter((d) => d <= todayKey(now));
+  const { logs: loaded } = useDayLogs(month[0] ?? day.date, month[month.length - 1] ?? day.date);
+  // La journée affichée prend sa valeur la plus récente, même avant le rechargement de la plage.
+  const logs = new Map(loaded);
+  logs.set(day.date, day.log);
+  const fastsInMonth = month.filter((d) => {
+    const log = logs.get(d);
+    return !!log && isFasting(fastOf(log.values));
+  }).length;
+  const monthPlan = planStats(plannedDays(month, logs, doc.plan, offset), todayKey(now));
+  const ring = monthPlan.planned > 0 ? monthPlan.done / monthPlan.planned : isFasting(type) ? 1 : 0;
+
+  const setType = (next: FastType | null) => day.setValues(fastPatch(next, weekday(day.date)));
+  const setStep = (id: string, done: boolean) => day.setValues({ [fastStepKey(id)]: done });
+  const typeLabel = FAST_TYPES.find((t) => t.id === type)?.label;
 
   return (
-    <TrackDayLayout
-      track="jeune"
-      day={day}
-      subtitle="« Le jeûne est à Moi et c’est Moi qui en donne la récompense. » (Bukhārī 1904 ; Muslim 1151)"
-    >
-      <Card>
-        <div className="jeune-hijri">
-          <p className="jeune-hijri__date">{hijri ? formatHijri(hijri) : 'Date hégirienne indisponible'}</p>
-          <StatusBadge status={info.status} />
-        </div>
-        <DayInfo info={info} />
-        {planned.length > 0 && (
-          <p className="jeune-planned">
-            Dans mes jeûnes : {describeReasons(planned)}
-            {isFasting(type) ? ' ✓' : ''}
+    <TrackDayLayout track="jeune" day={day}>
+      {isToday && hasLocation(settings) && info.status !== 'interdit' && <FastBanner settings={settings} now={now} />}
+
+      {!hasLocation(settings) && (
+        <Card title="Horaires selon ta position">
+          <p className="muted">
+            Indique ta position dans <Link to="/prieres/horaires">Prières · Horaires</Link> pour afficher la fin du suḥūr
+            et l’heure de l’ifṭār.
           </p>
-        )}
-        <p className="muted">
-          Date calculée (Umm al-Qurā){offset !== 0 ? `, décalée de ${offset > 0 ? '+' : ''}${offset} j` : ''} :{' '}
-          <Link to="/calendrier">régler selon ta communauté</Link>.
-        </p>
-      </Card>
-
-      <Card title="Mon jeûne ce jour-là">
-        {forbidden && !type && <p className="muted">Pas de jeûne ce jour-là : c’est un jour de fête.</p>}
-        <ul className="jeune-choices" role="radiogroup" aria-label="Jeûne du jour">
-          {choicesFor(info.status, type).map((id) => {
-            const t = FAST_TYPES.find((x) => x.id === id)!;
-            return (
-              <li key={id}>
-                <label className="jeune-choice">
-                  <input
-                    type="radio"
-                    name="jeune-type"
-                    checked={type === id}
-                    disabled={forbidden && type !== id}
-                    onChange={() => choose(id)}
-                  />
-                  <span className="jeune-choice__text">
-                    <strong>{t.label}</strong>
-                    <span className="muted">{t.hint}</span>
-                  </span>
-                </label>
-              </li>
-            );
-          })}
-          <li>
-            <label className="jeune-choice">
-              <input type="radio" name="jeune-type" checked={type === null} onChange={() => choose(null)} />
-              <span className="jeune-choice__text">
-                <strong>Pas de jeûne</strong>
-              </span>
-            </label>
-          </li>
-        </ul>
-      </Card>
-
-      {!forbidden && (
-        <Card title="Suḥūr et ifṭār">
-          {times ? (
-            <>
-              <dl className="jeune-times">
-                <div>
-                  <dt>Fin du suḥūr (Fajr)</dt>
-                  <dd>{hour.format(times.fajr)}</dd>
-                </div>
-                <div>
-                  <dt>Ifṭār (Maghrib)</dt>
-                  <dd>{hour.format(times.maghrib)}</dd>
-                </div>
-              </dl>
-              <p className="muted">Calculés pour ta position ; suis l’appel à la prière de ta mosquée s’il diffère.</p>
-            </>
-          ) : (
-            <p className="muted">
-              Indique ta position dans <Link to="/prieres/horaires">Prières › Horaires</Link> pour afficher l’heure du
-              suḥūr et de l’ifṭār.
-            </p>
-          )}
-          <ul className="jeune-reasons">
-            {FASTING_SUNNAS.map((s) => (
-              <li key={s.label}>
-                <span>{s.label}</span>
-                <span className="jeune-ref">{s.reference}</span>
-              </li>
-            ))}
-          </ul>
         </Card>
       )}
 
-      {IFTAR && (isFasting(type) || info.status === 'ramadan') && <DhikrCard dhikr={IFTAR} />}
+      <Card className="today-summary">
+        <ProgressRing
+          value={ring}
+          label={monthPlan.planned > 0 ? `Jeûnes prévus faits : ${monthPlan.done} sur ${monthPlan.planned}` : 'Jeûne du jour'}
+        />
+        <div>
+          <strong>{typeLabel ?? (info.status === 'interdit' ? 'Jour de fête' : 'Pas de jeûne noté')}</strong>
+          <p className="today-summary__acts">
+            {hijri ? `${formatHijri(hijri)} · ` : ''}
+            {fastsInMonth} jour{fastsInMonth > 1 ? 's' : ''} jeûné{fastsInMonth > 1 ? 's' : ''} ce mois
+            {monthPlan.planned > 0 ? ` · ${monthPlan.done}/${monthPlan.planned} prévus` : ''}
+          </p>
+          <p className="today-summary__hint">
+            « Le jeûne est à Moi et c’est Moi qui en donne la récompense. »
+            <br />
+            <span className="muted">Bukhārī 1904 ; Muslim 1151</span>
+          </p>
+        </div>
+      </Card>
+
+      <FastCard
+        key={day.date}
+        info={info}
+        planned={planned}
+        type={type}
+        times={times}
+        isStepDone={(id) => day.log.values[fastStepKey(id)] === true}
+        onType={setType}
+        onStep={setStep}
+      />
+
+      <p className="muted prayers__note">
+        Choisis tes jeûnes (lundi, jeudi, jours blancs…) et leur rappel dans l’onglet <Link to="/jeune/suivi">Suivi</Link>.
+        Un jour de Ramaḍān non jeûné s’ajoute à l’onglet <Link to="/jeune/rattrapage">Rattrapage</Link> ; un rattrapage
+        noté s’en déduit. Le calendrier complet est dans l’application <Link to="/calendrier">Calendrier</Link>.
+      </p>
     </TrackDayLayout>
   );
 }
 
-// ---------- À venir ----------
+// ---------- Semaine ----------
 
-const CALENDAR_DAYS = 120;
+const weekdayLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
 
-/** Jours de jeûne notables des prochains mois. */
-export function JeuneCalendarPage() {
+function FastWeek({ days }: { days: string[] }) {
   const { offset } = useHijriOffset();
+  const { doc } = useFastingDoc();
+  const { logs } = useDayLogs(days[0], days[6]);
   const today = todayKey();
-  const hijri = hijriOf(today, offset);
-  const periods = fastingPeriods(dateRange(today, addDays(today, CALENDAR_DAYS - 1)), offset, weekday);
-
-  const hijriLabel = (key: string) => {
-    const h = hijriOf(key, offset);
-    return h ? formatHijri(h) : '';
-  };
+  const planned = plannedDays(days, logs, doc.plan, offset);
+  const stats = planStats(planned, today);
+  const fasted = days.filter((d) => isFasting(logs.get(d) ? fastOf(logs.get(d)!.values) : null)).length;
 
   return (
-    <>
-      <PageHeader eyebrow="Jeûne" title="Jours de jeûne à venir" subtitle={hijri ? `Aujourd’hui : ${formatHijri(hijri)}` : undefined} />
-
-      {!hijriSupported() && (
-        <Card>
-          <p>Ce navigateur ne sait pas calculer le calendrier hégirien : mets-le à jour pour voir les jours de jeûne.</p>
-        </Card>
-      )}
-
-      <Card title={`Les ${CALENDAR_DAYS} prochains jours`}>
-        {periods.length === 0 ? (
-          <p className="muted">Rien de particulier sur cette période.</p>
-        ) : (
-          <ul className="jeune-periods">
-            {periods.map((p) => (
-              <li key={`${p.reason.label}-${p.from}`} className="jeune-period">
-                <span className="jeune-period__when">
-                  <span>
-                    {p.from === p.to ? formatShort(p.from) : `${formatShort(p.from)} → ${formatShort(p.to)}`}
-                  </span>
-                  <span>
-                    {p.from === p.to ? hijriLabel(p.from) : `${hijriLabel(p.from)} → ${hijriLabel(p.to)}`}
-                  </span>
+    <Card title="Jour par jour">
+      <p className="muted">
+        {fasted} jour{fasted > 1 ? 's' : ''} jeûné{fasted > 1 ? 's' : ''}
+        {stats.planned > 0 ? ` · ${stats.done}/${stats.planned} jeûnes prévus faits` : ''}
+      </p>
+      <ul className="fast-week">
+        {days.map((d) => {
+          const h = hijriOf(d, offset);
+          const info = fastingDay(h, weekday(d));
+          const type = logs.get(d) ? fastOf(logs.get(d)!.values) : null;
+          const plan = planned.find((p) => p.date === d);
+          const done = isFasting(type);
+          const label = FAST_TYPES.find((t) => t.id === type)?.label;
+          return (
+            <li key={d} className={`fast-week__day ${d === today ? 'is-today' : ''}`}>
+              <span className={`fast-week__mark ${done ? 'is-done' : type === 'manque' ? 'is-missed' : ''}`} aria-hidden="true">
+                {done ? '✓' : type === 'manque' ? '✗' : plan && d < today ? '·' : ''}
+              </span>
+              <span className="fast-week__text">
+                <strong>
+                  {weekdayLong.format(fromDateKey(d)).replace(/^./, (c) => c.toUpperCase())}
+                  {h ? <span className="muted"> · {formatHijri(h)}</span> : null}
+                </strong>
+                <span className="muted">
+                  {label ?? (plan ? `Prévu : ${describeReasons(plan.reasons)}` : STATUS_LABEL[info.status])}
+                  {label && plan ? ` · ${describeReasons(plan.reasons)}` : ''}
                 </span>
-                <strong>{p.reason.label}</strong>
-                <span className="jeune-ref">
-                  {STATUS_LABEL[p.status]} · {p.reason.reference}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="muted">
-          Chaque lundi et chaque jeudi, le jeûne est aussi recommandé (Muslim 1162 ; Tirmidhī 747). Le mois complet
-          et le réglage du décalage sont dans l’application <Link to="/calendrier">Calendrier</Link>.
-        </p>
-      </Card>
-    </>
+              </span>
+              {d <= today && (
+                <Link className="fast-week__link" to={d === today ? '/jeune' : `/jeune?date=${d}`}>
+                  {type ? 'Voir' : 'Noter'}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
+
+export const JeuneWeekPage = () => <TrackWeekPage track="jeune">{(days) => <FastWeek days={days} />}</TrackWeekPage>;
 
 // ---------- Rattrapage ----------
 
