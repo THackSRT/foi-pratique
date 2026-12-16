@@ -7,8 +7,19 @@ export type Frequency = 'daily' | 'weekly' | 'monthly';
 /** Une pratique se coche (oui/non) ou se compte (ex. 0 à 5 prières). */
 export type PracticeKind = 'check' | 'count';
 
+/** Application de suivi où se coche une pratique. */
+export type TrackId =
+  | 'prieres'
+  | 'invocations'
+  | 'coran'
+  | 'etude'
+  | 'aumone'
+  | 'jeune'
+  | 'journal';
+
 export interface Practice {
   id: string;
+  track: TrackId;
   label: string;
   /** Phase à partir de laquelle la pratique entre dans la feuille de route. */
   phase: PhaseId;

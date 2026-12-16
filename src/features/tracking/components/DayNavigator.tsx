@@ -1,4 +1,5 @@
 import { addDays, formatLong, todayKey } from '../../../shared/lib/date';
+import { HijriDate } from '../../hijri/HijriDate';
 
 interface Props {
   date: string;
@@ -15,6 +16,7 @@ export function DayNavigator({ date, onChange }: Props) {
       </button>
       <div className="day-nav__label">
         {date === today ? 'Aujourd’hui' : formatLong(date)}
+        <HijriDate date={date} className="day-nav__hijri" />
         {date !== today && (
           <button type="button" className="day-nav__today" onClick={() => onChange(today)}>
             Revenir à aujourd’hui

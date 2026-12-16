@@ -1,7 +1,7 @@
-import { createBrowserRouter, createHashRouter } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, type RouteObject } from 'react-router-dom';
 import { AppLayout } from './layout/AppLayout';
-import { Redirect } from './Redirect';
 import { NotFoundPage } from './NotFoundPage';
+import { Redirect } from './Redirect';
 import { RouteError } from './RouteError';
 
 /**
@@ -10,92 +10,98 @@ import { RouteError } from './RouteError';
  */
 const createRouter = import.meta.env.VITE_ROUTER === 'hash' ? createHashRouter : createBrowserRouter;
 
+type Loader = () => Promise<{ Component: React.ComponentType }>;
+const page = (path: string | undefined, load: Loader): RouteObject =>
+  path === undefined ? { index: true, lazy: load } : { path, lazy: load };
+
+const tracks = () => import('../features/tracks/pages');
+const journal = () => import('../features/journal/JournalPages');
+const aumone = () => import('../features/aumone/AumonePages');
+const jeune = () => import('../features/jeune/JeunePages');
+const calendar = () => import('../features/calendar/CalendarPages');
+
+const routes: RouteObject[] = [
+  page(undefined, async () => ({ Component: (await import('../features/hub/HubPage')).HubPage })),
+
+  // ---------- Parcours : la feuille de route qui relie les applications de suivi ----------
+  page('parcours', async () => ({ Component: (await import('../features/tracking/pages/TodayPage')).TodayPage })),
+  page('parcours/semaine', async () => ({ Component: (await import('../features/tracking/pages/WeekPage')).WeekPage })),
+  page('parcours/phases', async () => ({
+    Component: (await import('../features/tracking/pages/RoadmapPage')).RoadmapPage,
+  })),
+  page('parcours/foi', async () => ({
+    Component: (await import('../features/faith-degrees/FaithDegreesPage')).FaithDegreesPage,
+  })),
+
+  // ---------- Applications de suivi ----------
+  page('prieres', async () => ({ Component: (await import('../features/prayers/PrayersPage')).PrayersPage })),
+  page('prieres/semaine', async () => ({ Component: (await tracks()).PrieresWeekPage })),
+  page('prieres/surerogatoires', async () => ({ Component: (await tracks()).SurerogatoiresDayPage })),
+  page('prieres/horaires', async () => ({
+    Component: (await import('../features/prayers/PrayerTimesPage')).PrayerTimesPage,
+  })),
+  page('invocations', async () => ({
+    Component: (await import('../features/invocations/InvocationsPage')).InvocationsPage,
+  })),
+  page('invocations/semaine', async () => ({ Component: (await tracks()).InvocationsWeekPage })),
+  page('coran', async () => ({ Component: (await tracks()).CoranDayPage })),
+  page('coran/semaine', async () => ({ Component: (await tracks()).CoranWeekPage })),
+  page('coran/ecoute', async () => ({ Component: (await import('../features/quran/QuranListenPage')).QuranListenPage })),
+  page('etude', async () => ({ Component: (await tracks()).EtudeDayPage })),
+  page('etude/semaine', async () => ({ Component: (await tracks()).EtudeWeekPage })),
+  page('aumone', async () => ({ Component: (await aumone()).AumoneDayPage })),
+  page('aumone/historique', async () => ({ Component: (await aumone()).AumoneHistoryPage })),
+  page('jeune', async () => ({ Component: (await jeune()).JeuneDayPage })),
+  page('jeune/calendrier', async () => ({ Component: (await jeune()).JeuneCalendarPage })),
+  page('jeune/rattrapage', async () => ({ Component: (await jeune()).JeuneDebtPage })),
+  page('journal', async () => ({ Component: (await journal()).JournalDayPage })),
+  page('journal/semaine', async () => ({ Component: (await journal()).JournalWeekPage })),
+  page('journal/historique', async () => ({ Component: (await journal()).JournalHistoryPage })),
+
+  // ---------- Calendrier hégirien ----------
+  page('calendrier', async () => ({ Component: (await calendar()).CalendarMonthPage })),
+  page('calendrier/evenements', async () => ({ Component: (await calendar()).CalendarEventsPage })),
+  page('calendrier/convertir', async () => ({ Component: (await calendar()).CalendarConvertPage })),
+
+  // ---------- Formules (application Invocations) et 99 noms ----------
+  page('dua', async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage })),
+  page('dua/:cat', async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage })),
+  page('noms', async () => ({ Component: (await import('../features/names/NamesPage')).NamesPage })),
+  page('noms/liste', async () => ({ Component: (await import('../features/names/NamesListPage')).NamesListPage })),
+  page('noms/progres', async () => ({
+    Component: (await import('../features/names/NamesProgressPage')).NamesProgressPage,
+  })),
+  page('noms/quiz', async () => ({ Component: (await import('../features/names/QuizPage')).QuizPage })),
+  page('noms/ecoute', async () => ({ Component: (await import('../features/names/ListenPage')).ListenPage })),
+
+  // ---------- Pages communes ----------
+  page('compte', async () => ({ Component: (await import('../features/account/AccountPage')).AccountPage })),
+  page('rappels', async () => ({ Component: (await import('../features/reminders/RemindersPage')).RemindersPage })),
+  page('bibliotheque', async () => ({ Component: (await import('../features/library/LibraryPage')).LibraryPage })),
+  page('reglages', async () => ({ Component: (await import('../features/settings/SettingsPage')).SettingsPage })),
+
+  // ---------- Anciennes adresses (application installée, notifications déjà programmées) ----------
+  { path: 'surerogatoires', element: <Redirect to="/prieres/surerogatoires" /> },
+  { path: 'surerogatoires/semaine', element: <Redirect to="/prieres/semaine" /> },
+  { path: 'suivi', element: <Redirect to="/prieres" /> },
+  { path: 'suivi/invocations', element: <Redirect to="/invocations" /> },
+  { path: 'suivi/pratiques', element: <Redirect to="/parcours" /> },
+  { path: 'suivi/semaine', element: <Redirect to="/parcours/semaine" /> },
+  { path: 'suivi/parcours', element: <Redirect to="/parcours/phases" /> },
+  { path: 'suivi/degres', element: <Redirect to="/parcours/foi" /> },
+  { path: 'journee', element: <Redirect to="/parcours" /> },
+  { path: 'semaine', element: <Redirect to="/parcours/semaine" /> },
+  { path: 'degres', element: <Redirect to="/parcours/foi" /> },
+  { path: 'adhkar', element: <Redirect to="/dua" /> },
+
+  { path: '*', element: <NotFoundPage /> },
+];
+
 export const router = createRouter([
   {
     path: '/',
     element: <AppLayout />,
     errorElement: <RouteError />,
-    children: [
-      {
-        errorElement: <RouteError />,
-        children: [
-          {
-            index: true,
-            lazy: async () => ({ Component: (await import('../features/hub/HubPage')).HubPage }),
-          },
-          {
-            path: 'suivi',
-            lazy: async () => ({ Component: (await import('../features/prayers/PrayersPage')).PrayersPage }),
-          },
-          {
-            path: 'suivi/pratiques',
-            lazy: async () => ({ Component: (await import('../features/tracking/pages/TodayPage')).TodayPage }),
-          },
-          {
-            path: 'suivi/invocations',
-            lazy: async () => ({ Component: (await import('../features/invocations/InvocationsPage')).InvocationsPage }),
-          },
-          {
-            path: 'suivi/semaine',
-            lazy: async () => ({ Component: (await import('../features/tracking/pages/WeekPage')).WeekPage }),
-          },
-          {
-            path: 'suivi/parcours',
-            lazy: async () => ({ Component: (await import('../features/tracking/pages/RoadmapPage')).RoadmapPage }),
-          },
-          {
-            path: 'suivi/degres',
-            lazy: async () => ({ Component: (await import('../features/faith-degrees/FaithDegreesPage')).FaithDegreesPage }),
-          },
-          {
-            path: 'dua',
-            lazy: async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage }),
-          },
-          {
-            path: 'dua/:cat',
-            lazy: async () => ({ Component: (await import('../features/adhkar/AdhkarPage')).AdhkarPage }),
-          },
-          {
-            path: 'noms',
-            lazy: async () => ({ Component: (await import('../features/names/NamesPage')).NamesPage }),
-          },
-          {
-            path: 'noms/liste',
-            lazy: async () => ({ Component: (await import('../features/names/NamesListPage')).NamesListPage }),
-          },
-          {
-            path: 'noms/progres',
-            lazy: async () => ({ Component: (await import('../features/names/NamesProgressPage')).NamesProgressPage }),
-          },
-          {
-            path: 'noms/quiz',
-            lazy: async () => ({ Component: (await import('../features/names/QuizPage')).QuizPage }),
-          },
-          {
-            path: 'noms/ecoute',
-            lazy: async () => ({ Component: (await import('../features/names/ListenPage')).ListenPage }),
-          },
-          {
-            path: 'rappels',
-            lazy: async () => ({ Component: (await import('../features/reminders/RemindersPage')).RemindersPage }),
-          },
-          {
-            path: 'bibliotheque',
-            lazy: async () => ({ Component: (await import('../features/library/LibraryPage')).LibraryPage }),
-          },
-          {
-            path: 'reglages',
-            lazy: async () => ({ Component: (await import('../features/settings/SettingsPage')).SettingsPage }),
-          },
-          // Anciennes adresses (application installée, notifications déjà programmées).
-          { path: 'journee', element: <Redirect to="/suivi/pratiques" /> },
-          { path: 'semaine', element: <Redirect to="/suivi/semaine" /> },
-          { path: 'parcours', element: <Redirect to="/suivi/parcours" /> },
-          { path: 'degres', element: <Redirect to="/suivi/degres" /> },
-          { path: 'adhkar', element: <Redirect to="/dua" /> },
-          { path: '*', element: <NotFoundPage /> },
-        ],
-      },
-    ],
+    children: [{ errorElement: <RouteError />, children: routes }],
   },
 ]);

@@ -72,10 +72,80 @@
   pointer-events: none;
 }
 
-.hub-tools__title {
+.hub-group__title {
   margin: var(--sp-6) 0 var(--sp-3);
   font-size: var(--fs-md);
   color: var(--c-muted);
+}
+
+section:first-of-type .hub-group__title {
+  margin-top: var(--sp-4);
+}
+
+.hub-group__hint {
+  margin: var(--sp-2) 0 var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+/* Le parcours, en tête : il relie les applications de suivi. */
+.hub-app--featured {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+  color: #fff;
+}
+
+.hub-app--featured .hub-app__icon {
+  background: #fff;
+  color: var(--c-green-700);
+}
+
+.hub-app--featured .hub-app__text span {
+  color: rgb(255 255 255 / 85%);
+}
+
+.hub-app--featured .hub-app__mark {
+  color: #f2dfa6;
+  opacity: 0.35;
+}
+
+.hub-app__text .hub-app__phase {
+  font-weight: 700;
+  color: var(--c-gold-600);
+}
+
+.hub-app--featured .hub-app__text .hub-app__phase {
+  color: #f2dfa6;
+}
+
+/* Applications de suivi : grille compacte, deux par ligne sur téléphone. */
+.hub-apps--grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hub-apps--grid .hub-app {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  height: 100%;
+  padding: var(--sp-3);
+}
+
+.hub-apps--grid .hub-app__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.hub-apps--grid .hub-app__text strong {
+  font-size: var(--fs-md);
+}
+
+.hub-apps--grid .hub-app__text span {
+  font-size: var(--fs-xs);
+}
+
+.hub-apps--grid .hub-app__mark {
+  font-size: 1.8rem;
 }
 
 .hub-tool {
@@ -95,7 +165,38 @@
 }
 
 @media (min-width: 700px) {
-  .hub-apps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .hub-apps--grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* Date du jour dans les deux calendriers, avec l'événement ou le jeûne du jour. */
+.hub-today {
+  display: grid;
+  gap: 2px;
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--c-gold-100);
+  border: 1px solid var(--c-line);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.hub-today__date {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.hub-today__date strong {
+  color: var(--c-green-900);
+}
+
+.hub-today__note {
+  font-size: var(--fs-sm);
+  color: var(--c-gold-600);
+  font-weight: 600;
 }

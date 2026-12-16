@@ -21,7 +21,8 @@ export function useDayLog(date: string) {
   useEffect(() => {
     let active = true;
     repository.getDayLog(date).then((l) => {
-      if (!active) return;
+      // Saisie en attente d'enregistrement : elle est plus récente que ce qui est relu.
+      if (!active || timer.current) return;
       const next = l ?? emptyLog(date);
       latest.current = next;
       setLog(next);

@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { computeTimes, currentPrayer, hasLocation } from '../../domain/prayerTimes';
 import {
   PRAYERS,
-  derivedPractices,
+  FRIDAY_PRACTICE,
+  NAFL_STEPS,
   prayerCounts,
+  prayerPatch,
   prayerScore,
   prayerStatus,
   statusKey,
@@ -17,7 +19,12 @@ import {
 import type { PracticeValue } from '../../domain/types';
 import { formatLong, fromDateKey, todayKey } from '../../shared/lib/date';
 import { Card, PageHeader, ProgressRing } from '../../shared/ui';
+import { PRACTICES } from '../../content/practices';
+import { trackProgress } from '../../domain/progress';
+import { useSettings } from '../settings/useSettings';
 import { DayNavigator } from '../tracking/components/DayNavigator';
+import { PhaseBanner } from '../tracks/components/PhaseBanner';
+import { TrackPractices } from '../tracks/components/TrackPractices';
 import { useDayLog } from '../tracking/hooks/useDayLog';
 import { LocationForm } from './components/LocationForm';
 import { NextPrayerBanner } from './components/NextPrayerBanner';
@@ -40,10 +47,9 @@ export function PrayersPage() {
   const score = prayerScore(log);
 
   // Chaque changement met aussi à jour les pratiques de la feuille de route qui en dépendent.
-  const write = (patch: Record<string, PracticeValue>) => {
-    const values = { ...log.values, ...patch };
-    setValues({ ...patch, ...derivedPractices(values) });
-  };
+  const write = (patch: Record<string, PracticeValue>) => setValues(prayerPatch(log.values, patch));
+  const { settings: user } = useSettings();
+  const progress = trackProgress(PRACTICES, 'prieres', user.phase, date, log);
   const setStatus = (id: PrayerId, status: PrayerStatus | null) => write({ [statusKey(id)]: statusValue(status) });
   const setStep = (id: PrayerId, step: string, value: boolean) => write({ [stepKey(id, step)]: value });
 
@@ -52,6 +58,7 @@ export function PrayersPage() {
       <PageHeader eyebrow="Prières" title={formatLong(date)} />
 
       <DayNavigator date={date} onChange={setDate} />
+      <PhaseBanner phase={user.phase} done={progress.done} total={progress.total} />
 
       {isToday && hasLocation(settings) && <NextPrayerBanner settings={settings} now={now} />}
 
@@ -60,7 +67,7 @@ export function PrayersPage() {
           <p>Indique ta position pour afficher les horaires de prière et la prochaine prière.</p>
           <LocationForm />
           <p className="muted">
-            Méthode de calcul et ajustements : <Link to="/reglages">Réglages</Link>.
+            Méthode de calcul et ajustements : onglet <Link to="/prieres/horaires">Horaires</Link>.
           </p>
         </Card>
       )}
@@ -72,7 +79,7 @@ export function PrayersPage() {
             {done}/5 prières · {onTime} à l’heure
           </strong>
           <p className="today-summary__acts">
-            {score.acts.done} acte{score.acts.done > 1 ? 's' : ''} d’adoration sur {score.acts.total} autour des prières
+            {score.acts.done} acte{score.acts.done > 1 ? 's' : ''} d’adoration sur {score.acts.total} autour des prières (surérogatoires compris)
           </p>
           <p className="today-summary__hint">
             « La première chose sur laquelle le serviteur sera jugé le Jour de la Résurrection est la prière. »
@@ -91,7 +98,7 @@ export function PrayersPage() {
       {PRAYERS.map((p) => (
         <PrayerCard
           key={`${date}-${p.id}`}
-          prayer={p}
+          prayer={{ ...p, steps: p.steps.filter((s) => !NAFL_STEPS.includes(s.id)) }}
           time={times ? times[p.id] : null}
           status={prayerStatus(log, p.id)}
           isCurrent={current === p.id}
@@ -101,9 +108,19 @@ export function PrayersPage() {
         />
       ))}
 
+      <TrackPractices
+        track="prieres"
+        phase={user.phase}
+        date={date}
+        log={log}
+        onChange={(id, value) => write({ [id]: value })}
+        only={[FRIDAY_PRACTICE]}
+        title="Jour du vendredi"
+      />
+
       <p className="muted prayers__note">
-        Surérogatoires d’après le hadith des douze rakʿa (Tirmidhī 415 ; Muslim 728). Chez les malékites, elles sont
-        recommandées sans nombre fixé, sauf les deux rakʿa avant le Fajr. Le score compte pour 60 % les cinq prières (à
+        Les surérogatoires (sunan rawātib, witr, ḍuḥā, prière de nuit) se cochent dans l’onglet{' '}
+        <Link to="/prieres/surerogatoires">Surérogatoires</Link>. Le score compte pour 60 % les cinq prières (à
         l’heure 1, en retard ½, rattrapée ¼) et pour 40 % les actes qui les accompagnent ; il entre dans le score de la
         journée, de la semaine et du parcours.
       </p>

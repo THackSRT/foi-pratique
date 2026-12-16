@@ -2,10 +2,12 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getPhase } from '../../../content/phases';
 import { PRACTICES } from '../../../content/practices';
+import { TRACKS } from '../../../content/tracks';
 import { evaluateIndicators, practicesForPhase, streak } from '../../../domain/progress';
 import { addDays, dateRange, todayKey } from '../../../shared/lib/date';
 import { Card, PageHeader, ProgressBar } from '../../../shared/ui';
 import { useSettings } from '../../settings/useSettings';
+import { PhaseSelector } from '../components/PhaseSelector';
 import { PrayerStatsCard } from '../components/PrayerStatsCard';
 import { useDayLogs } from '../hooks/useDayLogs';
 import '../tracking.css';
@@ -13,7 +15,7 @@ import '../tracking.css';
 const EVALUATION_DAYS = 28;
 
 export function RoadmapPage() {
-  const { settings } = useSettings();
+  const { settings, setPhase } = useSettings();
   const phase = getPhase(settings.phase);
   const today = todayKey();
   const from = addDays(today, -(EVALUATION_DAYS - 1));
@@ -54,9 +56,17 @@ export function RoadmapPage() {
         </ul>
         <p className={`readiness ${ready ? 'is-ready' : ''}`}>
           {ready && phase.id < 4
-            ? 'Les indicateurs sont atteints : tu peux passer à la phase suivante dans les réglages.'
+            ? 'Les indicateurs sont atteints : tu peux passer à la phase suivante ci-dessous.'
             : 'Ne passe à la phase suivante que lorsque tous les indicateurs sont atteints, quel que soit le temps écoulé.'}
         </p>
+      </Card>
+
+      <Card title="Phase en cours">
+        <p className="muted">
+          Commence par la phase 1, même si tu pratiques déjà certains surérogatoires. Ne passe à la suivante que lorsque
+          ses indicateurs sont atteints.
+        </p>
+        <PhaseSelector value={settings.phase} onChange={(p) => void setPhase(p)} />
       </Card>
 
       <PrayerStatsCard logs={logs} dates={dates} />
@@ -76,14 +86,26 @@ export function RoadmapPage() {
         <Link to="/bibliotheque">Voir les livres de la phase</Link>
       </Card>
 
-      <Card title={`Pratiques suivies (${active.length})`}>
-        <ul className="plain-list">
-          {active.map((p) => (
-            <li key={p.id}>
-              {p.label} <span className="muted">— {p.reference}</span>
-            </li>
-          ))}
-        </ul>
+      <Card title={`Pratiques de la phase (${active.length}), par application`}>
+        {TRACKS.map((t) => {
+          const items = active.filter((p) => p.track === t.id);
+          if (items.length === 0) return null;
+          return (
+            <section key={t.id} className="phase-track">
+              <div className="track-group__head">
+                <h3>{t.label}</h3>
+                {t.path !== '/parcours' && <Link to={t.path}>Ouvrir →</Link>}
+              </div>
+              <ul className="plain-list">
+                {items.map((p) => (
+                  <li key={p.id}>
+                    {p.label} <span className="muted">— {p.reference}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </Card>
     </>
   );

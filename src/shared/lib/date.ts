@@ -60,3 +60,8 @@ const SHORT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
 export function formatWeekdayShort(key: string): string {
   return SHORT.format(fromDateKey(key)).replace('.', '');
 }
+
+/** Nombre de jours de `from` à `to` (négatif si `to` est avant). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((fromDateKey(to).getTime() - fromDateKey(from).getTime()) / 86_400_000);
+}

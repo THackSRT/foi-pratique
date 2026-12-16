@@ -8,14 +8,14 @@ import { formatLong, todayKey } from '../../../shared/lib/date';
 import { Card, PageHeader, ProgressRing } from '../../../shared/ui';
 import { useSettings } from '../../settings/useSettings';
 import { DayNavigator } from '../components/DayNavigator';
-import { PracticeGroups } from '../components/PracticeGroup';
+import { TrackGroups } from '../../tracks/components/TrackGroups';
 import { useDayLog } from '../hooks/useDayLog';
 import '../tracking.css';
 
 export function TodayPage() {
   const [date, setDate] = useState(todayKey());
   const { settings } = useSettings();
-  const { log, setValue, setNote } = useDayLog(date);
+  const { log, setValue } = useDayLog(date);
   const phase = getPhase(settings.phase);
 
   const practices = useMemo(() => practicesForDay(PRACTICES, settings.phase, date), [settings.phase, date]);
@@ -42,7 +42,7 @@ export function TodayPage() {
                 Prière et ses actes : {Math.round(prayer.score * 100)} % ({prayer.acts.done} actes), compris dans la journée.
               </>
             ) : (
-              <>Coche tes prières et leurs actes dans <Link to="/suivi">Prières</Link> : ils compteront dans la journée.</>
+              <>Coche tes prières et leurs actes dans <Link to="/prieres">Prières</Link> : ils compteront dans la journée.</>
             )}
           </p>
           <p className="today-summary__hint">
@@ -53,19 +53,11 @@ export function TodayPage() {
         </div>
       </Card>
 
-      <PracticeGroups practices={practices} log={log} onChange={setValue} />
+      <TrackGroups practices={practices} log={log} onChange={setValue} />
 
-      <Card title="Bilan du soir">
-        <label className="field">
-          <span className="field__label">Quelle faute réparer demain, et comment ?</span>
-          <textarea
-            className="field__input"
-            value={log.note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Par exemple : prier le Ẓuhr dès l’appel ; une aumône pour la prière retardée."
-          />
-        </label>
-      </Card>
+      <p className="muted">
+        Le bilan du soir et celui de la semaine sont dans l’application <Link to="/journal">Journal</Link>.
+      </p>
     </>
   );
 }

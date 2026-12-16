@@ -32,4 +32,4 @@ export function loadNamesState(raw: unknown): NamesState {
 }
 
 /** Progression dans les 99 noms, gardée sur l'appareil et reprise par la sauvegarde. */
-export const namesStore = createLocalStore<NamesState>('foi-pratique:names', loadNamesState);
+export const namesStore = createLocalStore<NamesState>('foi-pratique:names', loadNamesState, { syncKey: 'names' });

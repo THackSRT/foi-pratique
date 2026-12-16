@@ -1,23 +1,25 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { duaKey, isDuaDone, type CustomDua } from '../../domain/customDua';
-import { todayKey } from '../../shared/lib/date';
-import { Card, PageHeader } from '../../shared/ui';
-import { DayNavigator } from '../tracking/components/DayNavigator';
-import { useDayLog } from '../tracking/hooks/useDayLog';
+import { Card } from '../../shared/ui';
+import { TrackPractices } from '../tracks/components/TrackPractices';
+import { useTrackDay } from '../tracks/hooks/useTrackDay';
+import { TrackDayLayout } from '../tracks/TrackDayLayout';
 import { customDuaStore } from './customDuaStore';
 import { DuaForm } from './DuaForm';
 import { DuaItem } from './DuaItem';
 import './invocations.css';
 
-/** Suivi des invocations personnelles : on les ajoute à la main, on les coche chaque jour. */
+/**
+ * Suivi des invocations : adhkār de la feuille de route et invocations
+ * personnelles ajoutées à la main.
+ */
 export function InvocationsPage() {
-  const [date, setDate] = useState(todayKey());
+  const day = useTrackDay('invocations');
   const duas = useSyncExternalStore(customDuaStore.subscribe, customDuaStore.get, customDuaStore.get);
-  const { log, setValue } = useDayLog(date);
   const [adding, setAdding] = useState(false);
 
-  const done = duas.filter((d) => isDuaDone(log.values[duaKey(d.id)], d)).length;
+  const done = duas.filter((d) => isDuaDone(day.log.values[duaKey(d.id)], d)).length;
 
   const add = (dua: CustomDua) => {
     customDuaStore.set([...customDuaStore.get(), dua]);
@@ -26,19 +28,21 @@ export function InvocationsPage() {
   const remove = (id: string) => customDuaStore.set(customDuaStore.get().filter((d) => d.id !== id));
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Suivi"
-        title="Mes invocations"
-        subtitle="Ajoute tes propres invocations et coche-les chaque jour. Les formules authentiques sont dans l’application Dua."
-      />
+    <TrackDayLayout
+      track="invocations"
+      day={day}
+      subtitle={
+        <>
+          Les textes sont dans l’onglet <Link to="/dua/matin-soir">Formules</Link>. Les formules après la prière se cochent dans <Link to="/prieres">Prières</Link>.
+        </>
+      }
+    >
+      <TrackPractices track="invocations" phase={day.phase} date={day.date} log={day.log} onChange={day.setPractice} />
 
-      <DayNavigator date={date} onChange={setDate} />
-
-      <Card title={duas.length > 0 ? `${done} sur ${duas.length} aujourd’hui` : 'Mes invocations'}>
+      <Card title={duas.length > 0 ? `Mes invocations · ${done} sur ${duas.length}` : 'Mes invocations'}>
         {duas.length === 0 && !adding && (
           <p className="muted">
-            Aucune invocation pour l’instant. Ajoute celle que tu veux suivre, avec ou sans texte arabe, une fois ou plusieurs fois par jour.
+            Ajoute tes propres invocations, avec ou sans texte arabe, à dire une fois ou plusieurs fois par jour.
           </p>
         )}
 
@@ -48,8 +52,8 @@ export function InvocationsPage() {
               <DuaItem
                 key={d.id}
                 dua={d}
-                value={log.values[duaKey(d.id)]}
-                onChange={(count) => setValue(duaKey(d.id), count)}
+                value={day.log.values[duaKey(d.id)]}
+                onChange={(count) => day.setPractice(duaKey(d.id), count)}
                 onDelete={() => remove(d.id)}
               />
             ))}
@@ -64,10 +68,6 @@ export function InvocationsPage() {
           </button>
         )}
       </Card>
-
-      <p className="muted dua-hint">
-        Besoin d’une formule authentique ? <Link to="/dua">Ouvre l’application Dua</Link>, recopie le texte ici si tu veux la suivre.
-      </p>
-    </>
+    </TrackDayLayout>
   );
 }

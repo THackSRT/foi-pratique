@@ -1,0 +1,156 @@
+.quran-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.quran-resume p {
+  margin: 0;
+}
+
+.surah-list {
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: 0 0 220px; /* place pour le lecteur fixé en bas */
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.surah {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.surah:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.surah.is-playing {
+  border-color: var(--c-green-500);
+  background: var(--c-green-100);
+}
+
+.surah__num {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-gold-100);
+  color: var(--c-gold-600);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.surah__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.surah__text .muted {
+  font-size: var(--fs-sm);
+}
+
+.surah__arabic {
+  font-family: var(--font-arabic);
+  font-size: 1.35rem;
+}
+
+/* Lecteur fixé au-dessus de la barre du bas. */
+.quran-player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  z-index: 9;
+  display: none;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-line);
+  box-shadow: 0 -4px 16px rgb(18 60 48 / 10%);
+}
+
+.quran-player.is-open {
+  display: grid;
+}
+
+.quran-player__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.quran-player__title {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.quran-player__title [lang='ar'] {
+  font-family: var(--font-arabic);
+  font-size: 1.3rem;
+}
+
+.quran-player__skip {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-surface);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.quran-player__skip:disabled {
+  opacity: 0.4;
+}
+
+.quran-player__audio {
+  width: 100%;
+}
+
+.quran-player__error {
+  margin: 0;
+  color: var(--c-red-600);
+  font-size: var(--fs-sm);
+}
+
+.quran-player__continuous {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+@media (min-width: 900px) {
+  .quran-player {
+    left: 50%;
+    right: auto;
+    bottom: var(--sp-4);
+    width: min(var(--content-max), calc(100% - 2 * var(--sp-4)));
+    transform: translateX(-50%);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+  }
+}

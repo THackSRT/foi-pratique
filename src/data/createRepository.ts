@@ -1,23 +1,37 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { LocalRepository } from './localRepository';
+import type { SyncedDocument } from '../shared/lib/localStore';
+import { LocalFirstRepository } from './localFirstRepository';
+import { defaultStore, LocalRepository } from './localRepository';
 import type { ProgressRepository } from './repository';
-import { SupabaseRepository } from './supabaseRepository';
-import { SyncedRepository, type SyncStatus } from './syncedRepository';
+import { SupabaseRemote } from './supabaseRemote';
+import { SyncEngine } from './syncEngine';
+import { CompositeLocal } from './syncLocal';
 
-interface Options {
-  client: SupabaseClient | null;
-  userId: string | null;
-  onStatus?: (status: SyncStatus) => void;
+export interface DataSession {
+  repository: ProgressRepository;
+  /** Moteur de synchronisation ; null en mode invité. */
+  engine: SyncEngine | null;
+  /** Données du compte sur l'appareil ; null en mode invité. */
+  local: CompositeLocal | null;
 }
 
+export const GUEST_NAMESPACE = 'invite';
+
 /**
- * Choisit l'implémentation du dépôt :
- * - utilisateur connecté et Supabase configuré → local + serveur synchronisés ;
- * - sinon → stockage local seul (mode invité).
+ * Choisit l'implémentation des données :
+ * - connecté (Supabase configuré) → appareil d'abord, synchronisé avec le serveur ;
+ * - sinon → appareil seul (mode invité).
  */
-export function createRepository({ client, userId, onStatus }: Options): ProgressRepository {
+export function createDataSession(
+  client: SupabaseClient | null,
+  userId: string | null,
+  documents: SyncedDocument[],
+): DataSession {
   if (client && userId) {
-    return new SyncedRepository(new LocalRepository(userId), new SupabaseRepository(client, userId), onStatus);
+    const repo = new LocalRepository(userId);
+    const local = new CompositeLocal(repo, documents);
+    const engine = new SyncEngine(local, new SupabaseRemote(client, userId), defaultStore(), userId);
+    return { repository: new LocalFirstRepository(repo, engine), engine, local };
   }
-  return new LocalRepository('invite');
+  return { repository: new LocalRepository(GUEST_NAMESPACE), engine: null, local: null };
 }

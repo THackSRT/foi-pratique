@@ -9,6 +9,7 @@ export const PRACTICES: Practice[] = [
   // ---------- Phase 1 : Fondations ----------
   {
     id: 'prieres',
+    track: 'prieres',
     label: 'Prières obligatoires accomplies à l’heure',
     phase: 1,
     kind: 'count',
@@ -19,6 +20,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'adhkar-apres-priere',
+    track: 'prieres',
     label: 'Formules après les prières',
     phase: 1,
     kind: 'check',
@@ -28,6 +30,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'istighfar-matin',
+    track: 'invocations',
     label: 'Sayyid al-istighfār le matin',
     phase: 1,
     kind: 'check',
@@ -37,6 +40,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'istighfar-soir',
+    track: 'invocations',
     label: 'Sayyid al-istighfār le soir',
     phase: 1,
     kind: 'check',
@@ -46,6 +50,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'coran-page',
+    track: 'coran',
     label: 'Une page de Coran avec traduction',
     phase: 1,
     kind: 'check',
@@ -55,6 +60,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'etude',
+    track: 'etude',
     label: 'Étude (10 min ou plus)',
     phase: 1,
     kind: 'check',
@@ -64,6 +70,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'bilan-soir',
+    track: 'journal',
     label: 'Bilan du soir',
     phase: 1,
     kind: 'check',
@@ -73,6 +80,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'vendredi',
+    track: 'prieres',
     label: 'Vendredi : grand lavage, sourate al-Kahf, prière sur le Prophète ﷺ',
     phase: 1,
     kind: 'check',
@@ -85,6 +93,7 @@ export const PRACTICES: Practice[] = [
   // ---------- Phase 2 : Consolidation ----------
   {
     id: 'raghiba-fajr',
+    track: 'prieres',
     label: 'Deux rakʿa avant le Fajr',
     phase: 2,
     kind: 'check',
@@ -94,6 +103,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'sunan',
+    track: 'prieres',
     label: 'Autres prières surérogatoires (Ẓuhr, Maghrib, ʿIshāʾ)',
     phase: 2,
     kind: 'check',
@@ -103,6 +113,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'adhkar-matin',
+    track: 'invocations',
     label: 'Formules du matin',
     phase: 2,
     kind: 'check',
@@ -112,6 +123,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'adhkar-soir',
+    track: 'invocations',
     label: 'Formules du soir',
     phase: 2,
     kind: 'check',
@@ -121,6 +133,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'witr',
+    track: 'prieres',
     label: 'Shafʿ et witr',
     phase: 2,
     kind: 'check',
@@ -130,6 +143,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'hizb',
+    track: 'coran',
     label: 'Lecture régulière du Coran (½ à 1 ḥizb)',
     phase: 2,
     kind: 'check',
@@ -139,6 +153,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'memorisation',
+    track: 'coran',
     label: 'Mémorisation (5 versets)',
     phase: 2,
     kind: 'check',
@@ -148,6 +163,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'jeune-lundi-jeudi',
+    track: 'jeune',
     label: 'Jeûne surérogatoire',
     phase: 2,
     kind: 'check',
@@ -158,6 +174,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'sadaqa',
+    track: 'aumone',
     label: 'Aumône ou lien de parenté entretenu',
     phase: 2,
     kind: 'check',
@@ -169,6 +186,7 @@ export const PRACTICES: Practice[] = [
   // ---------- Phase 3 : Approfondissement ----------
   {
     id: 'qiyam',
+    track: 'prieres',
     label: 'Prière de nuit',
     phase: 3,
     kind: 'check',
@@ -178,6 +196,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'duha',
+    track: 'prieres',
     label: 'Prière du ḍuḥā',
     phase: 3,
     kind: 'check',
@@ -187,6 +206,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'tasbih-100',
+    track: 'invocations',
     label: '100 × subḥāna-Llāhi wa bi-ḥamdih',
     phase: 3,
     kind: 'check',
@@ -196,6 +216,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'tafsir',
+    track: 'coran',
     label: 'Tafsīr de la page du jour',
     phase: 3,
     kind: 'check',
@@ -207,6 +228,7 @@ export const PRACTICES: Practice[] = [
   // ---------- Phase 4 : Vers l'iḥsān ----------
   {
     id: 'juz',
+    track: 'coran',
     label: 'Un juzʾ de Coran',
     phase: 4,
     kind: 'check',
@@ -216,6 +238,7 @@ export const PRACTICES: Practice[] = [
   },
   {
     id: 'transmission',
+    track: 'etude',
     label: 'Transmettre (cercle, enseignement)',
     phase: 4,
     kind: 'check',

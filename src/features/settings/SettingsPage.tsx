@@ -1,34 +1,39 @@
+import { Link } from 'react-router-dom';
 import { Card, PageHeader } from '../../shared/ui';
 import { BackupCard } from '../backup/BackupCard';
+import { HijriOffsetField } from '../hijri/HijriOffsetField';
 import { InstallCard } from '../install/InstallCard';
-import { PrayerTimesCard } from '../prayers/components/PrayerTimesCard';
-import { AccountCard } from './components/AccountCard';
-import { PhaseSelector } from './components/PhaseSelector';
-import { useSettings } from './useSettings';
-import './settings.css';
 
 export function SettingsPage() {
-  const { settings, setPhase } = useSettings();
-
   return (
     <>
-      <PageHeader eyebrow="Réglages" title="Ma feuille de route" />
+      <PageHeader eyebrow="Réglages" title="Réglages" />
 
-      <Card title="Phase en cours">
-        <p className="muted">
-          Commence par la phase 1, même si tu pratiques déjà certains surérogatoires. Ne passe à la suivante que lorsque
-          ses indicateurs sont atteints.
-        </p>
-        <PhaseSelector value={settings.phase} onChange={(p) => void setPhase(p)} />
+      <Card title="Compte et synchronisation">
+        <p className="muted">Connexion, synchronisation entre appareils, déconnexion et suppression du compte.</p>
+        <Link to="/compte" className="button button--ghost">
+          Gérer mon compte
+        </Link>
       </Card>
 
       <BackupCard />
 
-      <PrayerTimesCard />
+      <Card title="Horaires de prière">
+        <p className="muted">Lieu, méthode de calcul et rappels de prière sont dans l’application Prières.</p>
+        <Link to="/prieres/horaires" className="button button--ghost">
+          Régler les horaires
+        </Link>
+      </Card>
+
+      <Card title="Calendrier hégirien">
+        <p className="muted">
+          Dates calculées selon le calendrier de La Mecque (Umm al-Qurā). Décale-les si ta mosquée commence les mois un
+          jour plus tôt ou plus tard.
+        </p>
+        <HijriOffsetField />
+      </Card>
 
       <InstallCard />
-
-      <AccountCard />
 
       <Card title="À propos">
         <p>

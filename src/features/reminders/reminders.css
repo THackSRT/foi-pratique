@@ -111,3 +111,86 @@
     margin-left: 0;
   }
 }
+
+.reminders__ok {
+  color: var(--c-green-700);
+  font-weight: 600;
+}
+
+.reminders__pause {
+  margin: var(--sp-4) 0;
+}
+
+/* En pause : les réglages restent modifiables mais paraissent en retrait. */
+.reminders--paused {
+  opacity: 0.55;
+}
+
+.reminder__delete {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-muted);
+  cursor: pointer;
+}
+
+.reminder__delete:hover {
+  background: var(--c-red-100);
+  color: var(--c-red-600);
+}
+
+.prayer-reminders {
+  list-style: none;
+  margin: var(--sp-3) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.prayer-reminders__offset {
+  margin-top: var(--sp-3);
+}
+
+.custom-reminder {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.custom-reminder__actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.days legend {
+  margin-bottom: var(--sp-2);
+}
+
+.days__day {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.days__day.is-on {
+  background: var(--c-green-700);
+  border-color: var(--c-green-700);
+  color: #fff;
+}

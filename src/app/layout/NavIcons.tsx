@@ -18,6 +18,22 @@ export const TodayIcon = () => (
   </svg>
 );
 
+/** Page de calendrier et croissant : le calendrier hégirien. */
+export const CalendarIcon = () => (
+  <svg {...common}>
+    <rect x="3.5" y="5" width="17" height="15" rx="2" />
+    <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+    <path d="M14 12.5a3 3 0 1 0 1.5 5 2.4 2.4 0 0 1-1.5-5z" />
+  </svg>
+);
+
+/** Flèches opposées : convertir une date. */
+export const ConvertIcon = () => (
+  <svg {...common}>
+    <path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />
+  </svg>
+);
+
 export const WeekIcon = () => (
   <svg {...common}>
     <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -103,3 +119,71 @@ export const NamesIcon = () => (
 
 /** Retour à la liste des applications. */
 export const AppsIcon = MoreIcon;
+
+/** Croissant et étoile : les prières surérogatoires (dont la prière de nuit). */
+export const NightIcon = () => (
+  <svg {...common}>
+    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+    <path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
+  </svg>
+);
+
+/** Croissant au-dessus d'une coupe : le jeûne et sa rupture. */
+export const FastIcon = () => (
+  <svg {...common}>
+    <path d="M14.5 3.2A5 5 0 1 0 19 9a4 4 0 0 1-4.5-5.8z" />
+    <path d="M4 14h16l-1.5 4a3 3 0 0 1-2.8 2H8.3a3 3 0 0 1-2.8-2z" />
+  </svg>
+);
+
+/** Livre ouvert sur un support : le Coran. */
+export const QuranIcon = () => (
+  <svg {...common}>
+    <path d="M12 7c-2-1.5-5-2-8-1.5v11c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-11c-3-.5-6 0-8 1.5z" />
+    <path d="M12 7v11" />
+    <path d="M7 21l5-3 5 3" />
+  </svg>
+);
+
+/** Plume : l'étude. */
+export const StudyIcon = () => (
+  <svg {...common}>
+    <path d="M20 4c-6 0-11 5-12 12l-2 4" />
+    <path d="M20 4c0 6-5 11-12 12" />
+    <path d="M10 14l4-4" />
+  </svg>
+);
+
+/** Main qui donne : l'aumône. */
+export const CharityIcon = () => (
+  <svg {...common}>
+    <circle cx="15" cy="6" r="2.5" />
+    <path d="M3 15h3l4 2h4a1.5 1.5 0 0 0 0-3h-3" />
+    <path d="M14 14l4.5-2a1.6 1.6 0 0 1 1.5 2.8L13 19H6l-3-1" />
+  </svg>
+);
+
+/** Carnet : le journal. */
+export const JournalIcon = () => (
+  <svg {...common}>
+    <rect x="5" y="3" width="14" height="18" rx="2" />
+    <path d="M9 3v18M12 8h4M12 12h4" />
+  </svg>
+);
+
+/** Horloge : l'historique. */
+export const HistoryIcon = () => (
+  <svg {...common}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </svg>
+);
+
+/** Casque : écouter la récitation. */
+export const ListenIcon = () => (
+  <svg {...common}>
+    <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+    <rect x="3" y="14" width="4" height="6" rx="1.5" />
+    <rect x="17" y="14" width="4" height="6" rx="1.5" />
+  </svg>
+);

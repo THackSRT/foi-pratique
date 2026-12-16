@@ -1,0 +1,116 @@
+.login {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.login__code {
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.login__error {
+  margin: 0;
+  color: var(--c-red-600);
+}
+
+.login__links,
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-green-700);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  color: var(--c-muted);
+  cursor: default;
+  text-decoration: none;
+}
+
+.account-alert {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-sm);
+  background: var(--c-red-100);
+  color: var(--c-red-600);
+}
+
+.account-note {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--c-green-100);
+}
+
+.account-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+}
+
+.account-status__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-green-500);
+}
+
+.account-status--syncing .account-status__dot {
+  background: var(--c-gold-600);
+}
+
+.account-status--offline .account-status__dot {
+  background: var(--c-muted);
+}
+
+.account-status--error .account-status__dot {
+  background: var(--c-red-600);
+}
+
+.account-detail {
+  font-size: var(--fs-sm);
+  word-break: break-word;
+}
+
+.account-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-1) var(--sp-4);
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+
+.account-facts dt {
+  color: var(--c-muted);
+}
+
+.account-facts dd {
+  margin: 0;
+}
+
+.account-list {
+  margin: 0 0 var(--sp-3);
+  padding-left: 1.2em;
+}
+
+.account-danger {
+  border-color: var(--c-red-100);
+}
+
+.account-danger__button {
+  background: var(--c-red-600);
+  border-color: var(--c-red-600);
+}

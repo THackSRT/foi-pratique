@@ -1,6 +1,56 @@
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import path from 'node:path';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/**
+ * En développement seulement : sert la récitation du Coran depuis un dossier
+ * local (QURAN_AUDIO_DIR, par défaut ../quran/recitateur_x) sous /quran-audio/,
+ * sans copier 1 Go de fichiers dans le projet. Gère les requêtes par morceaux
+ * (Range) pour pouvoir avancer dans une sourate.
+ */
+function quranAudioDev(): Plugin {
+  const dir = path.resolve(process.env.QURAN_AUDIO_DIR ?? path.join(import.meta.dirname, '../quran/recitateur_x'));
+  return {
+    name: 'quran-audio-dev',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/quran-audio', (req, res, next) => {
+        const name = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\//, '');
+        // Seuls les noms « 001.mp3 » à « 114.mp3 » sont servis : aucun accès au reste du disque.
+        if (!/^\d{3}\.mp3$/.test(name)) return next();
+        const file = path.join(dir, name);
+        if (!existsSync(file)) {
+          res.statusCode = 404;
+          res.end();
+          return;
+        }
+        const size = statSync(file).size;
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.setHeader('Accept-Ranges', 'bytes');
+        const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');
+        if (range) {
+          const start = range[1] ? Number(range[1]) : 0;
+          const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+          if (start >= size || start > end) {
+            res.statusCode = 416;
+            res.setHeader('Content-Range', `bytes */${size}`);
+            res.end();
+            return;
+          }
+          res.statusCode = 206;
+          res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+          res.setHeader('Content-Length', end - start + 1);
+          createReadStream(file, { start, end }).pipe(res);
+        } else {
+          res.setHeader('Content-Length', size);
+          createReadStream(file).pipe(res);
+        }
+      });
+    },
+  };
+}
 
 // La version publiée comme page de test (VITE_ROUTER=hash) tourne dans un cadre
 // qui refuse les service workers : l'installation n'y est donc pas activée.
@@ -10,6 +60,7 @@ const isArtifactBuild = process.env.VITE_ROUTER === 'hash';
 export default defineConfig({
   plugins: [
     react(),
+    quranAudioDev(),
     VitePWA({
       disable: isArtifactBuild,
       // La nouvelle version prend la main dès qu'elle est téléchargée, et la page se

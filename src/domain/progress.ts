@@ -1,4 +1,4 @@
-import type { DayLog, Phase, PhaseId, Practice, PracticeValue } from './types';
+import type { DayLog, Phase, PhaseId, Practice, PracticeValue, TrackId } from './types';
 import { PRAYER_PRACTICE_IDS, prayerScore } from './prayers';
 import { weekday } from '../shared/lib/date';
 
@@ -96,4 +96,22 @@ export function evaluateIndicators(
 
 export function indexByDate(logs: DayLog[]): Map<string, DayLog> {
   return new Map(logs.map((l) => [l.date, l]));
+}
+
+/** Pratiques d'une application de suivi, dans l'ordre du contenu. */
+export function practicesOfTrack(practices: Practice[], track: TrackId): Practice[] {
+  return practices.filter((p) => p.track === track);
+}
+
+/** Avancement du jour d'une application : pratiques de la phase faites sur celles prévues ce jour-là. */
+export function trackProgress(
+  practices: Practice[],
+  track: TrackId,
+  phase: PhaseId,
+  date: string,
+  log: DayLog | undefined,
+): { done: number; total: number } {
+  const active = practicesForDay(practices, phase, date).filter((p) => p.track === track);
+  const done = active.filter((p) => valueRate(p, log?.values[p.id]) >= 1).length;
+  return { done, total: active.length };
 }

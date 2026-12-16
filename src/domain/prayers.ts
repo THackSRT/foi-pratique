@@ -176,6 +176,24 @@ export function derivedPractices(values: Record<string, PracticeValue>): Record<
   };
 }
 
+/**
+ * Changement à écrire dans le journal : les valeurs saisies, plus les pratiques
+ * de la feuille de route qui en dépendent. Toutes les applications qui touchent
+ * aux prières (Prières, Surérogatoires, Invocations) passent par ici.
+ */
+export function prayerPatch(
+  current: Record<string, PracticeValue>,
+  patch: Record<string, PracticeValue>,
+): Record<string, PracticeValue> {
+  return { ...patch, ...derivedPractices({ ...current, ...patch }) };
+}
+
+/** Pratique du vendredi (lavage, al-Kahf, prière sur le Prophète ﷺ), notée dans la page Prières. */
+export const FRIDAY_PRACTICE = 'vendredi';
+
+/** Étapes des prières qui relèvent des surérogatoires (sunan rawātib et witr). */
+export const NAFL_STEPS = ['sunna-avant', 'sunna-apres', 'witr'];
+
 // ---------- Prise en compte dans la progression ----------
 
 /** Poids de chaque état : la prière à l'heure compte pleinement. */

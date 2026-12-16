@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PRACTICES } from '../../../content/practices';
 import { practicesForPhase } from '../../../domain/progress';
 import { addDays, formatLong, todayKey, weekDays, weekStart } from '../../../shared/lib/date';
 import { Card, PageHeader } from '../../../shared/ui';
 import { useSettings } from '../../settings/useSettings';
 import { WeekGrid } from '../components/WeekGrid';
-import { WeeklyReviewForm } from '../components/WeeklyReviewForm';
 import { useDayLogs } from '../hooks/useDayLogs';
-import { useWeeklyReview } from '../hooks/useWeeklyReview';
 import '../tracking.css';
 
 export function WeekPage() {
@@ -16,12 +15,11 @@ export function WeekPage() {
   const days = useMemo(() => weekDays(start), [start]);
   const { settings } = useSettings();
   const { logs } = useDayLogs(days[0], days[6]);
-  const { review, save } = useWeeklyReview(start);
   const practices = useMemo(() => practicesForPhase(PRACTICES, settings.phase), [settings.phase]);
 
   return (
     <>
-      <PageHeader eyebrow="Suivi" title="Ma semaine" subtitle={`Du ${formatLong(days[0])} au ${formatLong(days[6])}`} />
+      <PageHeader eyebrow="Parcours" title="Ma semaine" subtitle={`Du ${formatLong(days[0])} au ${formatLong(days[6])}`} />
 
       <div className="day-nav">
         <button type="button" className="day-nav__btn" aria-label="Semaine précédente" onClick={() => setStart(addDays(start, -7))}>
@@ -47,7 +45,9 @@ export function WeekPage() {
         </p>
       </Card>
 
-      <WeeklyReviewForm key={`${review.weekStart}:${review.updatedAt}`} review={review} onSave={save} />
+      <p className="muted">
+        Le bilan de la semaine est dans l’application <Link to="/journal/semaine">Journal</Link>.
+      </p>
     </>
   );
 }

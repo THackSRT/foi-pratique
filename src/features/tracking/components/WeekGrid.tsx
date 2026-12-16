@@ -7,6 +7,8 @@ interface Props {
   days: string[];
   practices: Practice[];
   logs: Map<string, DayLog>;
+  /** Ligne « La prière et ses actes » (vue d'ensemble du parcours). */
+  showPrayer?: boolean;
 }
 
 function cellState(practice: Practice, date: string, logs: Map<string, DayLog>): 'na' | 'future' | 'done' | 'partial' | 'missed' {
@@ -29,7 +31,7 @@ function rateState(rate: number): CellState {
 const SYMBOL = { na: '', future: '', done: '✓', partial: '½', missed: '·' };
 
 /** Tableau de la semaine : une ligne par pratique, une colonne par jour. */
-export function WeekGrid({ days, practices, logs }: Props) {
+export function WeekGrid({ days, practices, logs, showPrayer = true }: Props) {
   return (
     <div className="week-grid" role="table" aria-label="Suivi de la semaine">
       <div className="week-grid__row week-grid__head" role="row">
@@ -42,6 +44,7 @@ export function WeekGrid({ days, practices, logs }: Props) {
           </span>
         ))}
       </div>
+      {showPrayer && (
       <div className="week-grid__row is-prayer" role="row">
         <span role="rowheader" className="week-grid__label">
           La prière et ses actes
@@ -62,6 +65,7 @@ export function WeekGrid({ days, practices, logs }: Props) {
           );
         })}
       </div>
+      )}
       {practices.map((p) => (
         <div className="week-grid__row" role="row" key={p.id}>
           <span role="rowheader" className="week-grid__label">

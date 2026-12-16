@@ -42,25 +42,74 @@ domaine ne dépend de rien.
 src/
 ├── app/                 Assemblage : App, routes (chargées à la demande), mise en page
 ├── config/              Lecture des variables d’environnement
-├── content/             Contenu typé : phases, pratiques, adhkār, livres
+├── content/             Contenu typé : phases, pratiques (et leur application), adhkār, livres
 ├── domain/              Types et logique métier pure (scores, séries, indicateurs)
 ├── data/                Accès aux données
 │   ├── repository.ts        Interface ProgressRepository
 │   ├── localRepository.ts   Stockage dans le navigateur
-│   ├── supabaseRepository.ts Stockage distant (Postgres + RLS)
-│   ├── syncedRepository.ts  Local d’abord, puis synchronisation
+│   ├── localFirstRepository.ts Écritures locales mises en file d’envoi
+│   ├── syncEngine.ts        File d’envoi, réception incrémentale, conflits
+│   ├── supabaseRemote.ts    Serveur (Postgres + RLS)
 │   └── createRepository.ts  Choix de l’implémentation selon la session
 ├── features/            Une fonctionnalité = ses pages, composants, hooks et styles
-│   ├── auth/                Connexion par lien e-mail
-│   ├── tracking/            Journée, semaine, parcours
+│   ├── hub/                 Accueil : liste des applications
+│   ├── auth/                Connexion par code (ou lien) e-mail
+│   ├── account/             Compte, synchronisation, suppression
+│   ├── tracking/            Application Parcours : jour par application, semaine, phases
+│   ├── tracks/              Pages communes des applications de suivi (jour, semaine)
+│   ├── prayers/             Application Prières
+│   ├── invocations/         Application Invocations (dont invocations personnelles)
+│   ├── aumone/              Application Aumône
+│   ├── jeune/               Application Jeûne : jour, jours à venir, rattrapage
+│   ├── calendar/            Application Calendrier : mois hégirien, événements, conversion
+│   ├── hijri/               Date hégirienne et décalage, communs à toutes les applications
+│   ├── journal/             Application Journal : bilans du soir et de la semaine
+│   ├── names/               Application 99 noms
 │   ├── faith-degrees/       Mon degré de foi (77 branches)
 │   ├── install/             Installation de l’application (PWA)
-│   ├── adhkar/              Formules et compteur
+│   ├── adhkar/              Formules et compteur (onglet de l’application Invocations)
 │   ├── library/             Bibliothèque
-│   └── settings/            Phase en cours, compte
+│   ├── reminders/           Rappels (notifications)
+│   └── settings/            Réglages communs
 ├── shared/              Composants d’interface et utilitaires réutilisables
 └── styles/              Jetons de design et styles de base
 ```
+
+Applications :
+
+- **Mon parcours** : *Parcours* (4 phases) relie les applications de suivi
+  *Prières*, *Invocations*, *Coran*, *Étude*, *Aumône*, *Jeûne* et *Journal*. Chaque pratique de la feuille de route appartient à une application
+  (`content/practices.ts`, champ `track`) ; la phase en cours décide de ce qui
+  est à faire dans chacune.
+  *Prières* regroupe tout ce qui touche à la prière (obligatoires, surérogatoires,
+  horaires, rappels et vendredi) ; *Invocations* inclut les formules authentiques (ancienne
+  application Dua) ; *Étude* inclut la bibliothèque.
+- **Au quotidien** : *Calendrier* hégirien (mois en grille, événements de
+  l’année, conversion de dates). La date hégirienne s’affiche aussi sur
+  l’accueil et sous chaque navigation entre les jours.
+- **Apprendre** : *99 noms*.
+
+### Jeûne
+
+Le calendrier hégirien est calculé par le navigateur (Umm al-Qurā, via
+`Intl.DateTimeFormat`) ; un décalage de −2 à +2 jours, propre à l’appareil, suit
+l’observation locale du croissant. `domain/hijri.ts` classe chaque jour :
+Ramaḍān, jours interdits (deux fêtes, tashrīq), jours recommandés (lundi, jeudi,
+jours blancs, ʿArafa, ʿĀshūrāʾ, Shawwāl…), avec mises en garde (vendredi seul,
+veille de Ramaḍān). Le jeûne du jour est noté dans le journal (`jeune.type`) ;
+les jours à rattraper forment le document synchronisé `fasting`.
+
+### Récitation du Coran
+
+L’onglet *Écouter* de l’application Coran lit des fichiers `001.mp3` à `114.mp3`
+(récitation d’Anas al-Malik, d’après les métadonnées ; 91 sourates présentes).
+Les fichiers (1,1 Go) ne sont pas dans le dépôt :
+
+- en développement, Vite sert le dossier `../quran/recitateur_x`, ou celui
+  indiqué par `QURAN_AUDIO_DIR` ;
+- en production, renseigner `VITE_QURAN_AUDIO_URL` avec l’adresse du dossier
+  hébergé (stockage objet, CDN). Vérifier d’abord les droits de diffusion de
+  l’enregistrement.
 
 Choix principaux :
 
@@ -81,16 +130,46 @@ Choix principaux :
 
 1. Créer un projet gratuit sur [supabase.com](https://supabase.com).
 2. Dans **SQL Editor**, exécuter dans l’ordre les fichiers de
-   `supabase/migrations/` (`0001_init.sql`, puis `0002_faith_assessments.sql`) :
-   tables et politiques de sécurité (chaque utilisateur ne voit que ses données).
-3. Dans **Authentication → URL Configuration**, ajouter l’adresse du site
-   (par exemple `https://foi-pratique.vercel.app`) dans *Site URL* et
-   *Redirect URLs*.
-4. Copier `.env.example` en `.env.local` et renseigner `VITE_SUPABASE_URL` et
-   `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API ; l'ancien nom `VITE_SUPABASE_ANON_KEY` marche aussi). La clé publique est
-   publique : la sécurité repose sur les politiques RLS.
+   `supabase/migrations/` : `0001_init.sql`, `0002_faith_assessments.sql`, puis
+   `0003_sync_securise.sql` (heure serveur de chaque écriture, rejet des versions
+   plus anciennes, limites de taille, accès réservé aux comptes connectés,
+   suppression de son propre compte) et `0004_jeune.sql` (jours de jeûne à
+   rattraper).
+3. Dans **Authentication → URL Configuration** :
+   - *Site URL* : `https://foi-pratique.vercel.app` ;
+   - *Redirect URLs* : `https://foi-pratique.vercel.app/**` et, pour le
+     développement, `http://localhost:5173/**`.
+4. Dans **Authentication → Emails**, modèles *Magic Link* et *Confirm signup* :
+   ajouter le code à usage unique, par exemple
+   `<p>Ton code de connexion : <strong>{{ .Token }}</strong></p>`, à côté du lien
+   `{{ .ConfirmationURL }}`. Le code permet de se connecter depuis l’application
+   installée sur téléphone, où le lien s’ouvrirait dans le navigateur.
+5. Copier `.env.example` en `.env.local` et renseigner `VITE_SUPABASE_URL` et
+   `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API). Cette clé est
+   publique : la sécurité repose sur les politiques RLS. Ne jamais utiliser la
+   clé `secret` ni `service_role` dans l’application.
 
-La connexion se fait par lien envoyé par e-mail, sans mot de passe.
+### Fonctionnement
+
+- **Connexion** sans mot de passe : un code (et un lien) à usage unique par
+  e-mail, flux PKCE (aucun jeton dans l’adresse).
+- **Local d’abord** : tout s’enregistre sur l’appareil ; chaque modification
+  entre dans une file d’attente gardée sur l’appareil, envoyée dès que le réseau
+  le permet (même après une fermeture de l’application).
+- **Réception incrémentale** : seules les lignes modifiées depuis le dernier
+  passage sont téléchargées (colonne `synced_at`, heure serveur), au démarrage,
+  au retour du réseau, au retour sur l’application et toutes les deux minutes.
+- **Conflits** : la version la plus récente gagne ; le serveur ignore une
+  écriture plus ancienne que la sienne.
+- **Mode invité → compte** : à la connexion, ce qui a été saisi sur l’appareil
+  est rattaché au compte.
+- **Déconnexion** : ce qui reste est envoyé, puis les données du compte sont
+  effacées de l’appareil. Possible aussi sur tous les appareils.
+- **Suppression du compte** depuis la page Compte : le compte et toutes ses
+  lignes sont supprimés du serveur.
+- Synchronisés : journées, bilans, phase, évaluations, progression des 99 noms,
+  invocations personnelles. Propres à chaque appareil : rappels, lieu des
+  horaires de prière.
 
 ## Déployer
 

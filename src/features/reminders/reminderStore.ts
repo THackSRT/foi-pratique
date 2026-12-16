@@ -1,11 +1,31 @@
-import { DEFAULT_REMINDERS, type Reminder } from '../../domain/reminders';
+import type { PrayerId } from '../../domain/prayers';
+import {
+  CUSTOM_TARGETS,
+  DEFAULT_PRAYER_PREFS,
+  DEFAULT_REMINDERS,
+  isValidTime,
+  LEGACY_PATHS,
+  MAX_CUSTOM_REMINDERS,
+  PRAYER_OFFSETS,
+  type PrayerReminderPrefs,
+  type Reminder,
+} from '../../domain/reminders';
 
 /**
  * Réglages des rappels, gardés sur l'appareil (localStorage) : une notification
  * concerne le téléphone ou l'ordinateur qui la reçoit, pas le compte.
  */
 const KEY = 'foi-pratique:reminders';
+const PREFS_KEY = 'foi-pratique:notification-prefs';
 const SHOWN_KEY = 'foi-pratique:reminders-shown';
+
+export interface ReminderSettings {
+  /** Rappels proposés puis rappels personnels. */
+  reminders: Reminder[];
+  /** Tous les rappels suspendus, sans perdre les réglages. */
+  paused: boolean;
+  prayer: PrayerReminderPrefs;
+}
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -27,19 +47,67 @@ function write(key: string, value: unknown) {
   }
 }
 
-/** Fusionne les réglages enregistrés avec la liste par défaut (ajout futur de rappels). */
-function load(): Reminder[] {
-  const saved = read<Partial<Reminder>[]>(KEY, []);
-  return DEFAULT_REMINDERS.map((d) => {
-    const s = saved.find((x) => x.id === d.id);
-    return s ? { ...d, enabled: Boolean(s.enabled), time: s.time ?? d.time } : d;
-  });
+const isStr = (v: unknown): v is string => typeof v === 'string';
+const days = (v: unknown): number[] | undefined =>
+  Array.isArray(v) ? v.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6) : undefined;
+
+/** Relit un rappel personnel enregistré, ou null s'il est abîmé. */
+function loadCustom(s: Partial<Reminder>): Reminder | null {
+  if (!isStr(s.id) || !s.id.startsWith('perso-') || !isStr(s.title) || !s.title.trim()) return null;
+  if (!isStr(s.time) || !isValidTime(s.time)) return null;
+  const path = isStr(s.path) ? (LEGACY_PATHS[s.path] ?? s.path) : '';
+  const target = CUSTOM_TARGETS.find((t) => t.path === path) ?? CUSTOM_TARGETS[0];
+  return {
+    id: s.id,
+    title: s.title.slice(0, 80),
+    body: 'Rappel personnel',
+    time: s.time,
+    enabled: Boolean(s.enabled),
+    path: target.path,
+    app: 'perso',
+    weekdays: days(s.weekdays) ?? [],
+  };
 }
 
-let current: Reminder[] = load();
+/** Fusionne les réglages enregistrés avec la liste par défaut (ajout futur de rappels). */
+function load(): ReminderSettings {
+  const saved = read<Partial<Reminder>[]>(KEY, []);
+  const list = Array.isArray(saved) ? saved.filter((x) => x && typeof x === 'object') : [];
+  const defaults = DEFAULT_REMINDERS.map((d) => {
+    const s = list.find((x) => x.id === d.id);
+    return s ? { ...d, enabled: Boolean(s.enabled), time: isStr(s.time) && isValidTime(s.time) ? s.time : d.time } : d;
+  });
+  const custom = list
+    .map(loadCustom)
+    .filter((r): r is Reminder => !!r)
+    .slice(0, MAX_CUSTOM_REMINDERS);
+
+  const p = read<Partial<{ paused: boolean; prayer: Partial<PrayerReminderPrefs> }>>(PREFS_KEY, {});
+  const prayers = { ...DEFAULT_PRAYER_PREFS.prayers };
+  for (const id of Object.keys(prayers) as PrayerId[]) prayers[id] = p.prayer?.prayers?.[id] === true;
+  const offset = PRAYER_OFFSETS.includes(Number(p.prayer?.offset)) ? Number(p.prayer?.offset) : 0;
+
+  return { reminders: [...defaults, ...custom], paused: p.paused === true, prayer: { prayers, offset } };
+}
+
+let current: ReminderSettings = load();
+
+function commit(next: ReminderSettings) {
+  current = next;
+  write(
+    KEY,
+    next.reminders.map((r) =>
+      r.app === 'perso'
+        ? { id: r.id, title: r.title, time: r.time, enabled: r.enabled, path: r.path, weekdays: r.weekdays ?? [] }
+        : { id: r.id, enabled: r.enabled, time: r.time },
+    ),
+  );
+  write(PREFS_KEY, { paused: next.paused, prayer: next.prayer });
+  listeners.forEach((l) => l());
+}
 
 export const reminderStore = {
-  get: (): Reminder[] => current,
+  get: (): ReminderSettings => current,
 
   subscribe(listener: Listener) {
     listeners.add(listener);
@@ -47,12 +115,26 @@ export const reminderStore = {
   },
 
   update(id: string, patch: Partial<Pick<Reminder, 'enabled' | 'time'>>) {
-    current = current.map((r) => (r.id === id ? { ...r, ...patch } : r));
-    write(
-      KEY,
-      current.map(({ id: rid, enabled, time }) => ({ id: rid, enabled, time })),
-    );
-    listeners.forEach((l) => l());
+    commit({ ...current, reminders: current.reminders.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
+  },
+
+  /** Ajoute un rappel personnel ; refusé au-delà du maximum. */
+  addCustom(reminder: Reminder): boolean {
+    if (current.reminders.filter((r) => r.app === 'perso').length >= MAX_CUSTOM_REMINDERS) return false;
+    commit({ ...current, reminders: [...current.reminders, reminder] });
+    return true;
+  },
+
+  removeCustom(id: string) {
+    commit({ ...current, reminders: current.reminders.filter((r) => r.id !== id || r.app !== 'perso') });
+  },
+
+  setPaused(paused: boolean) {
+    commit({ ...current, paused });
+  },
+
+  setPrayer(prayer: PrayerReminderPrefs) {
+    commit({ ...current, prayer });
   },
 
   /** Jour (AAAA-MM-JJ) où chaque rappel a été montré pour la dernière fois. */
@@ -66,7 +148,7 @@ export const reminderStore = {
 // Garde plusieurs onglets ouverts en phase.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY) {
+    if (e.key === KEY || e.key === PREFS_KEY) {
       current = load();
       listeners.forEach((l) => l());
     }
