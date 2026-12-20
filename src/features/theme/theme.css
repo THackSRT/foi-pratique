@@ -1,0 +1,40 @@
+.theme-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.theme-swatch {
+  position: relative;
+  min-height: 64px;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--sp-2);
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+}
+
+.theme-swatch.is-selected {
+  border-color: var(--c-ink);
+}
+
+.theme-swatch--custom {
+  background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+}
+
+.theme-swatch--custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

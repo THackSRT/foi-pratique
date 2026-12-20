@@ -66,8 +66,8 @@ export function PermissionCard({ permission, onAsk }: Props) {
       {testFailed && <p className="notice">La notification n’a pas pu s’afficher sur cet appareil.</p>}
 
       <p className="muted reminders__limits">
-        Les rappels partent de l’application elle-même : ils arrivent tant qu’elle est ouverte ou en arrière-plan. Si
-        le téléphone l’a complètement fermée, le rappel du moment est sauté. Ces réglages restent sur cet appareil.
+        Sans « Rappels application fermée » (carte ci-dessous), les rappels partent de l’application elle-même : ils
+        arrivent tant qu’elle est ouverte. Ces réglages restent sur cet appareil.
       </p>
     </Card>
   );

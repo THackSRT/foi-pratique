@@ -45,7 +45,7 @@ export function useReminderScheduler() {
       const list = all(now);
       for (const r of dueReminders(list, reminderStore.lastShown(), now, today)) {
         reminderStore.markShown(r.id, today);
-        void showNotification({ tag: r.id, title: r.title, body: r.body, path: r.path }, (path) => navigate(path));
+        void showNotification({ tag: `${r.id}-${today}`, title: r.title, body: r.body, path: r.path }, (path) => navigate(path));
       }
       const wait = msUntilNext(list, new Date());
       if (wait !== null) timer = window.setTimeout(check, Math.min(wait + 500, MAX_WAIT_MS));

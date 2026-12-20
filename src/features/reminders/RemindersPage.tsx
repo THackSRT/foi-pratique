@@ -6,6 +6,7 @@ import { FastingRemindersCard } from './components/FastingRemindersCard';
 import { PermissionCard } from './components/PermissionCard';
 import { PrayerRemindersCard } from './components/PrayerRemindersCard';
 import { ReminderRow } from './components/ReminderRow';
+import { PushCard } from './push/PushCard';
 import { useReminders } from './hooks/useReminders';
 import { permissionState, requestPermission, type PermissionState } from './notifier';
 import './reminders.css';
@@ -38,6 +39,7 @@ export function RemindersPage() {
       />
 
       <PermissionCard permission={permission} onAsk={() => void ask()} />
+      <PushCard permission={permission} onAsk={ask} />
 
       <div className={paused ? 'reminders--paused' : ''} aria-disabled={paused}>
         <PrayerRemindersCard onEnable={onEnable} />

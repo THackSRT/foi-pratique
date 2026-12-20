@@ -175,6 +175,34 @@ Choix principaux :
   invocations personnelles. Propres à chaque appareil : rappels, lieu des
   horaires de prière.
 
+## Notifications application fermée (push)
+
+Sans configuration, les rappels n'arrivent que tant que l'application est ouverte. Pour les recevoir application fermée, sur iPhone comme sur Android, il faut un petit serveur d'envoi : une fonction Supabase lancée chaque minute. Chaque appareil dépose dans Supabase son abonnement et le planning de ses 7 prochains jours (horaires de prière du lieu, jeûnes choisis, rappels personnels) ; la fonction envoie ce qui est dû.
+
+Une fois, dans cet ordre :
+
+1. **Migration** : exécuter `supabase/migrations/0005_push.sql` dans Supabase → SQL Editor (après 0001 à 0004).
+2. **Clés VAPID** : sur ton ordinateur, `npx web-push generate-vapid-keys`. La clé *publique* va dans l'application, la clé *privée* uniquement dans Supabase. Ne les mets jamais dans le dépôt ni dans un message.
+3. **Variable Vercel** : `VITE_VAPID_PUBLIC_KEY` = la clé publique, puis redéployer.
+4. **Fonction** (avec la [CLI Supabase](https://supabase.com/docs/guides/cli), connectée à ton projet) :
+   ```
+   supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:ton@email CRON_SECRET=une-longue-phrase-au-hasard
+   supabase functions deploy send-reminders --no-verify-jwt
+   ```
+   `--no-verify-jwt` est voulu : la fonction refuse tout appel qui ne porte pas le secret `CRON_SECRET`.
+5. **Planification chaque minute** : Supabase → Database → Extensions, activer `pg_cron` et `pg_net`, puis dans SQL Editor (en remplaçant les deux valeurs ; ne pas enregistrer cette requête dans le dépôt) :
+   ```sql
+   select cron.schedule('send-reminders', '* * * * *', $$
+     select net.http_post(
+       url := 'https://TON-PROJET.supabase.co/functions/v1/send-reminders',
+       headers := jsonb_build_object('x-cron-secret', 'LE-MEME-CRON_SECRET')
+     );
+   $$);
+   ```
+6. **Sur chaque téléphone** : installer l'application (iPhone : Partager → Sur l'écran d'accueil, iOS 16.4 ou plus), se connecter (page Compte), puis Rappels → « Activer application fermée ».
+
+Limites : l'application doit être ouverte au moins une fois par semaine (elle prépare 7 jours) ; Android peut retarder un rappel en mode économie de batterie ; une notification en retard de plus de 15 minutes est abandonnée.
+
 ## Déployer
 
 Vercel ou Netlify : importer le dépôt, commande de build `npm run build`,

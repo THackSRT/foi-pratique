@@ -306,7 +306,7 @@
 
 .today-name .names-ref {
   text-align: left;
-  color: #dfeee6;
+  color: rgb(255 255 255 / 85%);
 }
 
 .today-name .names-ref a {
@@ -314,7 +314,7 @@
 }
 
 .today-name .muted {
-  color: #c9ddd3;
+  color: rgb(255 255 255 / 70%);
 }
 
 .today-name .button {

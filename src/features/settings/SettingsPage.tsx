@@ -3,6 +3,7 @@ import { Card, PageHeader } from '../../shared/ui';
 import { BackupCard } from '../backup/BackupCard';
 import { HijriOffsetField } from '../hijri/HijriOffsetField';
 import { InstallCard } from '../install/InstallCard';
+import { ThemeCard } from '../theme/ThemeCard';
 
 export function SettingsPage() {
   return (
@@ -15,6 +16,8 @@ export function SettingsPage() {
           Gérer mon compte
         </Link>
       </Card>
+
+      <ThemeCard />
 
       <BackupCard />
 

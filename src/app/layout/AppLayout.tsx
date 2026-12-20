@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { usePushAgenda } from '../../features/reminders/push/usePushAgenda';
 import { useReminderScheduler } from '../../features/reminders/hooks/useReminderScheduler';
 import { appOf } from '../navigation';
 import { BottomNav } from './BottomNav';
@@ -9,6 +10,7 @@ import './layout.css';
 
 export function AppLayout() {
   useReminderScheduler();
+  usePushAgenda();
   useScrollToTop();
   const { pathname } = useLocation();
   const app = appOf(pathname);
