@@ -20,9 +20,9 @@ export const AVAILABLE_SURAHS: ReadonlySet<number> = new Set([
 ]);
 
 /**
- * Adresse des fichiers : VITE_QURAN_AUDIO_URL (hébergement en ligne, par exemple
+ * Adresse des fichiers : QURAN_AUDIO_URL (hébergement en ligne, par exemple
  * un espace de stockage) ou, en développement, le dossier local servi par Vite.
  */
-const BASE = ((import.meta.env.VITE_QURAN_AUDIO_URL as string | undefined) || '/quran-audio').replace(/\/+$/, '');
+const BASE = ((import.meta.env.QURAN_AUDIO_URL as string | undefined) || '/quran-audio').replace(/\/+$/, '');
 
 export const surahAudioUrl = (id: number) => `${BASE}/${String(id).padStart(3, '0')}.mp3`;
