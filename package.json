@@ -11,7 +11,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:artifact": "tsc -b && ROUTER=hash vite build --base=./ --outDir dist-artifact"
+    "build:artifact": "tsc -b && VITE_ROUTER=hash vite build --base=./ --outDir dist-artifact"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.1",

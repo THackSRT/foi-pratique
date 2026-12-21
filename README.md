@@ -111,7 +111,7 @@ Les fichiers (1,1 Go) ne sont pas dans le dépôt :
 
 - en développement, Vite sert le dossier `../quran/recitateur_x`, ou celui
   indiqué par `QURAN_AUDIO_DIR` ;
-- en production, renseigner `QURAN_AUDIO_URL` avec l’adresse du dossier
+- en production, renseigner `VITE_QURAN_AUDIO_URL` avec l’adresse du dossier
   hébergé (stockage objet, CDN). Vérifier d’abord les droits de diffusion de
   l’enregistrement.
 
@@ -148,11 +148,8 @@ Choix principaux :
    `<p>Ton code de connexion : <strong>{{ .Token }}</strong></p>`, à côté du lien
    `{{ .ConfirmationURL }}`. Le code permet de se connecter depuis l’application
    installée sur téléphone, où le lien s’ouvrirait dans le navigateur.
-5. Copier `.env.example` en `.env.local` et renseigner `SUPABASE_URL` et
-   `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API ; `SUPABASE_ANON_KEY`
-   est aussi accepté). Les variables n'ont pas de préfixe `VITE_` : ce sont les
-   mêmes noms que dans Supabase. Seules celles listées dans `vite.config.ts`
-   (`PUBLIC_ENV`) entrent dans l'application, jamais une clé secrète. Cette clé est
+5. Copier `.env.example` en `.env.local` et renseigner `VITE_SUPABASE_URL` et
+   `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API). Cette clé est
    publique : la sécurité repose sur les politiques RLS. Ne jamais utiliser la
    clé `secret` ni `service_role` dans l’application.
 
@@ -186,7 +183,7 @@ Une fois, dans cet ordre :
 
 1. **Migration** : exécuter `supabase/migrations/0005_push.sql` dans Supabase → SQL Editor (après 0001 à 0004).
 2. **Clés VAPID** : sur ton ordinateur, `npx web-push generate-vapid-keys`. La clé *publique* va dans l'application, la clé *privée* uniquement dans Supabase. Ne les mets jamais dans le dépôt ni dans un message.
-3. **Variable Vercel** : `VAPID_PUBLIC_KEY` = la clé publique (même nom et même valeur que le secret Supabase de l'étape 4), puis redéployer.
+3. **Variable Vercel** : `VITE_VAPID_PUBLIC_KEY` = la clé publique, puis redéployer.
 4. **Fonction** (avec la [CLI Supabase](https://supabase.com/docs/guides/cli), connectée à ton projet) :
    ```
    supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:ton@email CRON_SECRET=une-longue-phrase-au-hasard
@@ -209,8 +206,13 @@ Limites : l'application doit être ouverte au moins une fois par semaine (elle p
 ## Déployer
 
 Vercel ou Netlify : importer le dépôt, commande de build `npm run build`,
-dossier de sortie `dist`, et ajouter les variables `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`
-(les anciens noms `VITE_SUPABASE_*` marchent encore, le temps de les renommer).
+dossier de sortie `dist`, et ajouter les deux variables `VITE_SUPABASE_*`.
+Sur Vercel, choisir la visibilité `config` pour toutes les variables `VITE_*` :
+Vercel refuse `secret` pour un préfixe public, puisque ces valeurs sont intégrées
+au site et visibles par tous. Les vrais secrets (`VAPID_PRIVATE_KEY`,
+`CRON_SECRET`, clé `service_role`) ne vont jamais sur Vercel, seulement dans
+les secrets Supabase. Après tout changement de variable, redéployer : les
+valeurs sont lues à la compilation.
 L’application utilise des routes côté client : configurer la réécriture de toutes
 les routes vers `index.html` (fichiers `vercel.json` et `public/_redirects`
 fournis).

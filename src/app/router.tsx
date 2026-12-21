@@ -6,9 +6,9 @@ import { RouteError } from './RouteError';
 
 /**
  * Chaque page est chargée à la demande (découpage du code par route).
- * ROUTER=hash utilise les adresses en #, pour un hébergement sans réécriture d'URL.
+ * VITE_ROUTER=hash utilise les adresses en #, pour un hébergement sans réécriture d'URL.
  */
-const createRouter = import.meta.env.ROUTER === 'hash' ? createHashRouter : createBrowserRouter;
+const createRouter = import.meta.env.VITE_ROUTER === 'hash' ? createHashRouter : createBrowserRouter;
 
 type Loader = () => Promise<{ Component: React.ComponentType }>;
 const page = (path: string | undefined, load: Loader): RouteObject =>
