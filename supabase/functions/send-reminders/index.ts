@@ -47,6 +47,9 @@ Deno.serve(async (req) => {
 
   let sent = 0;
   let failed = 0;
+  // Raison des échecs (code et réponse du service push), sans adresse d'abonnement :
+  // visible dans net._http_response et les journaux de la fonction.
+  const errors: { status: number | null; service: string; reason: string }[] = [];
   for (const item of due) {
     const sub = byKey.get(`${item.user_id}|${item.endpoint}`);
     // Marqué avant l'envoi : mieux vaut en manquer une que la répéter à chaque minute.
@@ -66,12 +69,20 @@ Deno.serve(async (req) => {
       sent++;
     } catch (e) {
       failed++;
-      const status = (e as { statusCode?: number }).statusCode;
+      const err = e as { statusCode?: number; body?: string; message?: string };
+      const status = err.statusCode;
+      const failure = {
+        status: status ?? null,
+        service: new URL(sub.endpoint).host,
+        reason: String(err.body || err.message || '').slice(0, 200),
+      };
+      if (errors.length < 5) errors.push(failure);
+      console.error('envoi push refusé', failure);
       // 404/410 : l'appareil s'est désabonné ou l'application a été retirée.
       if (status === 404 || status === 410) {
         await db.from('push_subscriptions').delete().eq('user_id', item.user_id).eq('endpoint', item.endpoint);
       }
     }
   }
-  return Response.json({ due: due.length, sent, failed });
+  return Response.json(errors.length ? { due: due.length, sent, failed, errors } : { due: due.length, sent, failed });
 });
