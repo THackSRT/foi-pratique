@@ -117,6 +117,14 @@ export const NamesIcon = () => (
   </svg>
 );
 
+/** Lettre bāʾ stylisée : apprendre à lire. */
+export const ReadIcon = () => (
+  <svg {...common}>
+    <path d="M3.5 8.5c-.8 5 2.5 6.5 8.5 6.5s9.3-1.5 8.5-6.5" />
+    <path d="M12 19.5v.01" strokeWidth={3} />
+  </svg>
+);
+
 /** Retour à la liste des applications. */
 export const AppsIcon = MoreIcon;
 

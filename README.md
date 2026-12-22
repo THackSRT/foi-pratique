@@ -103,6 +103,20 @@ L’onglet *Suivi* compte les jeûnes prévus faits (`domain/fastingPlan.ts`) ; 
 rappel « Jeûne demain » part la veille au soir d’un jeûne prévu
 (`domain/fastingReminders.ts`), une seule fois même si plusieurs raisons se cumulent.
 
+### Lire le Coran
+
+Application `/lire` : 20 leçons (lettres, voyelles, mots), révision espacée, sourates
+courtes mot par mot (1 et 93 à 114) et règles de tajwīd, lecture de Ḥafṣ ʿan ʿĀṣim.
+
+- Le texte est dans `content/reading/shortSurahs.json`, comparé entre deux éditions
+  numériques. Les mots des leçons sont désignés par leur place (« 112:1:4 »), jamais recopiés.
+- La prononciation (`domain/reading/transliterate.ts`) et les règles
+  (`domain/reading/tajweed.ts`) sont déduites des signes du texte ; un test vérifie que
+  chaque exemple illustre bien sa règle.
+- La progression est le document synchronisé `reading` : exécuter
+  `supabase/migrations/0006_lecture.sql` pour qu’elle suive le compte.
+- Les lettres n’ont pas encore de son.
+
 ### Récitation du Coran
 
 L’onglet *Écouter* de l’application Coran lit des fichiers `001.mp3` à `114.mp3`

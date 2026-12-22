@@ -77,6 +77,15 @@ const routes: RouteObject[] = [
   page('noms/quiz', async () => ({ Component: (await import('../features/names/QuizPage')).QuizPage })),
   page('noms/ecoute', async () => ({ Component: (await import('../features/names/ListenPage')).ListenPage })),
 
+  // ---------- Apprendre à lire le Coran ----------
+  page('lire', async () => ({ Component: (await import('../features/reading/LessonsPage')).LessonsPage })),
+  page('lire/lecon/:id', async () => ({ Component: (await import('../features/reading/LessonPage')).LessonPage })),
+  page('lire/lettres', async () => ({ Component: (await import('../features/reading/LettersPage')).LettersPage })),
+  page('lire/reviser', async () => ({ Component: (await import('../features/reading/ReviewPage')).ReviewPage })),
+  page('lire/sourates', async () => ({ Component: (await import('../features/reading/SurahsPage')).SurahsPage })),
+  page('lire/sourates/:id', async () => ({ Component: (await import('../features/reading/SurahPage')).SurahPage })),
+  page('lire/tajwid', async () => ({ Component: (await import('../features/reading/TajweedPage')).TajweedPage })),
+
   // ---------- Pages communes ----------
   page('compte', async () => ({ Component: (await import('../features/account/AccountPage')).AccountPage })),
   page('rappels', async () => ({ Component: (await import('../features/reminders/RemindersPage')).RemindersPage })),

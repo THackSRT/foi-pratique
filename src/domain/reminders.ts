@@ -214,6 +214,7 @@ export const CUSTOM_TARGETS: { path: string; label: string; app: ReminderApp }[]
   { path: '/journal', label: 'Journal : bilan du soir', app: 'journal' },
   { path: '/parcours', label: 'Parcours : ma journée', app: 'parcours' },
   { path: '/dua/matin-soir', label: 'Invocations : formules du matin et du soir', app: 'dua' },
+  { path: '/lire', label: 'Lire le Coran : leçons', app: 'parcours' },
   { path: '/noms', label: '99 noms', app: 'noms' },
 ];
 

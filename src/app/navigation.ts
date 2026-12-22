@@ -17,6 +17,7 @@ import {
   NightIcon,
   PrayerIcon,
   QuranIcon,
+  ReadIcon,
   RoadmapIcon,
   StudyIcon,
   TodayIcon,
@@ -202,6 +203,30 @@ export const APPS: NavApp[] = [
         Icon: ConvertIcon,
         items: [{ to: '/calendrier/convertir', label: 'Convertir' }],
       },
+    ],
+  },
+  {
+    id: 'lire',
+    label: 'Lire le Coran',
+    description: 'Apprendre à lire depuis l’alphabet, puis les sourates courtes et le tajwīd.',
+    base: '/lire',
+    mark: 'اقرأ',
+    Icon: ReadIcon,
+    group: 'apprendre',
+    sections: [
+      {
+        id: 'lecons',
+        label: 'Leçons',
+        title: 'Leçons de lecture',
+        Icon: BookIcon,
+        items: [
+          { to: '/lire', label: 'Leçons', end: true },
+          { to: '/lire/lettres', label: 'Les lettres' },
+        ],
+      },
+      { id: 'reviser', label: 'Réviser', title: 'Réviser mes cartes', Icon: RoadmapIcon, items: [{ to: '/lire/reviser', label: 'Réviser' }] },
+      { id: 'sourates', label: 'Sourates', title: 'Lire les sourates courtes', Icon: QuranIcon, items: [{ to: '/lire/sourates', label: 'Sourates' }] },
+      { id: 'tajwid', label: 'Tajwīd', title: 'Règles de tajwīd', Icon: StudyIcon, items: [{ to: '/lire/tajwid', label: 'Tajwīd' }] },
     ],
   },
   {
