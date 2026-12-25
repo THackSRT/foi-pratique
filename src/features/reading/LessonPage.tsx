@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { letterOf } from '../../content/reading/letters';
-import { LESSONS } from '../../content/reading/lessons';
+import { lessonsFor } from '../../content/reading/lessons';
 import { Card, PageHeader } from '../../shared/ui';
 import { LetterCard, WordButton } from './components';
 import { useReading } from './useReading';
@@ -8,9 +8,10 @@ import './reading.css';
 
 export function LessonPage() {
   const { id } = useParams();
-  const { state, complete } = useReading();
-  const index = LESSONS.findIndex((l) => l.id === id);
-  const lesson = LESSONS[index];
+  const { state, riwaya, complete } = useReading();
+  const lessons = lessonsFor(riwaya);
+  const index = lessons.findIndex((l) => l.id === id);
+  const lesson = lessons[index];
   if (!lesson) {
     return (
       <Card title="Leçon introuvable">
@@ -19,11 +20,11 @@ export function LessonPage() {
     );
   }
   const done = Boolean(state.lessons[lesson.id]);
-  const next = LESSONS[index + 1];
+  const next = lessons[index + 1];
 
   return (
     <>
-      <PageHeader eyebrow={`Leçon ${index + 1} sur ${LESSONS.length}`} title={lesson.title} subtitle={lesson.intro} />
+      <PageHeader eyebrow={`Leçon ${index + 1} sur ${lessons.length}`} title={lesson.title} subtitle={lesson.intro} />
 
       {lesson.letters?.map((c) => <LetterCard key={c} letter={letterOf(c)!} />)}
 

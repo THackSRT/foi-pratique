@@ -1,18 +1,24 @@
 import { Link } from 'react-router-dom';
-import { LESSONS, PARTS } from '../../content/reading/lessons';
+import { lessonsFor, PARTS } from '../../content/reading/lessons';
+import { riwayaOf } from '../../domain/reading/riwaya';
 import { Card, PageHeader, ProgressBar } from '../../shared/ui';
 import { useReading } from './useReading';
 import './reading.css';
 
 /** Accueil de l'application : la suite à faire et toutes les leçons. */
 export function LessonsPage() {
-  const { state, due } = useReading();
-  const done = LESSONS.filter((l) => state.lessons[l.id]).length;
-  const next = LESSONS.find((l) => !state.lessons[l.id]);
+  const { state, riwaya, due } = useReading();
+  const lessons = lessonsFor(riwaya);
+  const done = lessons.filter((l) => state.lessons[l.id]).length;
+  const next = lessons.find((l) => !state.lessons[l.id]);
 
   return (
     <>
-      <PageHeader eyebrow="اقرأ" title="Lire le Coran" subtitle="De la première lettre aux sourates courtes, lecture de Ḥafṣ." />
+      <PageHeader eyebrow="اقرأ" title="Lire le Coran" subtitle="De la première lettre aux sourates courtes." />
+
+      <p className="reading-riwaya">
+        Lecture : <strong>{riwayaOf(riwaya).full}</strong> <Link to="/reglages#lecture">Changer</Link>
+      </p>
 
       <Card title={next ? 'Ta prochaine leçon' : 'Leçons terminées'}>
         {next ? (
@@ -30,9 +36,9 @@ export function LessonsPage() {
           </Link>
         )}
         <p className="muted reading-count">
-          {done} leçon{done > 1 ? 's' : ''} sur {LESSONS.length}
+          {done} leçon{done > 1 ? 's' : ''} sur {lessons.length}
         </p>
-        <ProgressBar value={done / LESSONS.length} label="Leçons terminées" />
+        <ProgressBar value={done / lessons.length} label="Leçons terminées" />
       </Card>
 
       <p className="notice reading-notice">
@@ -43,7 +49,7 @@ export function LessonsPage() {
       {PARTS.map((part) => (
         <Card key={part.id} title={part.title}>
           <ol className="reading-list">
-            {LESSONS.filter((l) => l.part === part.id).map((l) => (
+            {lessons.filter((l) => l.part === part.id).map((l) => (
               <li key={l.id}>
                 <Link to={`/lire/lecon/${l.id}`} className={state.lessons[l.id] ? 'is-done' : ''}>
                   <span>{l.title}</span>

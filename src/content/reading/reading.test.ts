@@ -1,23 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { versetRules } from '../../domain/reading/tajweed';
-import { transliterate } from '../../domain/reading/transliterate';
-import { LESSONS } from './lessons';
+import { cardIdsOf, cardOf } from '../../features/reading/cards';
+import { lessonsFor } from './lessons';
 import { LETTERS } from './letters';
-import { RULES } from './rules';
-import { SHORT_SURAHS, versesOf, wordAt } from './surahText';
+import { rulesFor } from './rules';
+import { SHORT_SURAHS, versesOf, wordAt as wordIn } from './surahText';
 
+const BOTH = ['hafs', 'warsh'] as const;
+const LESSONS = lessonsFor('hafs');
+const wordAt = (ref: string) => wordIn(ref, 'hafs').text;
 const wordsOf = (ref: string) => {
   const [s, v] = ref.split(':').map(Number);
-  return versesOf(s)[v - 1].split(' ');
+  return versesOf(s, 'hafs')[v - 1].map((w) => w.text);
 };
 
 describe('contenu de « Lire le Coran »', () => {
   it('a le bon nombre de versets pour chaque sourate', () => {
-    for (const s of SHORT_SURAHS) expect(versesOf(s.id), s.name).toHaveLength(s.ayat);
+    for (const s of SHORT_SURAHS) expect(versesOf(s.id, 'hafs'), s.name).toHaveLength(s.ayat);
   });
 
-  it('enseigne chaque lettre une seule fois', () => {
-    expect(LESSONS.flatMap((l) => l.letters ?? []).sort()).toEqual(LETTERS.map((l) => l.char).sort());
+  it.each(BOTH)('%s : enseigne chaque lettre une seule fois', (riwaya) => {
+    expect(lessonsFor(riwaya).flatMap((l) => l.letters ?? []).sort()).toEqual(LETTERS.map((l) => l.char).sort());
+  });
+
+  it.each(BOTH)('%s : chaque carte des leçons a un contenu', (riwaya) => {
+    for (const id of lessonsFor(riwaya).flatMap(cardIdsOf)) expect(cardOf(id, riwaya)?.answer, id).toBeTruthy();
   });
 
   it('n’emploie dans les exercices que des signes déjà enseignés', () => {
@@ -37,14 +44,25 @@ describe('contenu de « Lire le Coran »', () => {
     }
   });
 
-  it('montre chaque règle de tajwīd sur un exemple où elle s’applique vraiment', () => {
-    for (const r of RULES.filter((x) => x.id !== 'tafkhim')) {
+  it.each(BOTH)('%s : montre chaque règle sur un exemple où elle s’applique vraiment', (riwaya) => {
+    for (const r of rulesFor(riwaya).filter((x) => x.id !== 'tafkhim')) {
       for (const e of r.examples) {
-        const [from, to] = e.split(':')[2].split('-').map(Number);
-        const found = versetRules(wordsOf(e)).slice(from - 1, to).flat();
-        expect(found, `${r.id} ${e}`).toContain(r.id);
+        const [s, v, range] = e.split(':');
+        const [from, to] = range.split('-').map(Number);
+        const words = versesOf(Number(s), riwaya)[Number(v) - 1].slice(from - 1, to);
+        expect(words, e).toHaveLength(to - from + 1);
+        expect(words.flatMap((w) => w.rules), `${r.id} ${e}`).toContain(r.id);
       }
     }
+  });
+
+  it.each(BOTH)('%s : chaque règle repérée est expliquée et chaque mot a une prononciation', (riwaya) => {
+    const known = new Set(rulesFor(riwaya).map((r) => r.id));
+    for (const s of SHORT_SURAHS)
+      for (const w of versesOf(s.id, riwaya).flat()) {
+        expect(w.sound, w.text).toMatch(/^(\([aiu]\))?[a-zāēīūḥṣḍṭẓʿʾ-]+$/);
+        for (const r of w.rules) expect(known.has(r), r).toBe(true);
+      }
   });
 });
 
@@ -54,12 +72,28 @@ describe('prononciation', () => {
     ['1:6:2', 'aṣ-ṣirāṭa'], ['1:7:9', 'aḍ-ḍāllīna'], ['96:1:1', 'iqraʾ'], ['98:6:13', 'ulāʾika'], ['95:6:3', 'āmanū'],
     ['109:4:2', 'ana'], ['109:4:5', 'ʿabattum'], ['112:4:4', 'kufuwan'], ['110:1:2', 'jāʾa'], ['104:4:2', 'layunbadhanna'],
     ['93:6:4', 'faʾāwā'], ['99:7:6', 'yarahū'], ['94:5:4', 'yusran'], ['98:5:11', 'aṣ-ṣalāta'],
-  ])('%s se lit %s', (ref, sound) => expect(transliterate(wordAt(ref))).toBe(sound));
+  ])('%s se lit %s', (ref, sound) => expect(wordIn(ref, 'hafs').sound).toBe(sound));
+});
 
-  it('transcrit toutes les lettres des sourates', () => {
-    for (const s of SHORT_SURAHS)
-      for (const w of versesOf(s.id).join(' ').split(' ')) expect(transliterate(w), w).toMatch(/^[a-zāīūḥṣḍṭẓʿʾ-]+$/);
+describe('lecture de Warsh', () => {
+  it('suit le compte de versets de Médine', () => {
+    // Même texte, coupé autrement : an-Naṣr identique, al-ʿAlaq a un verset de plus, al-Qāriʿa un de moins.
+    const count = (id: number) => versesOf(id, 'warsh').length;
+    expect([1, 96, 99, 101, 106, 107, 110].map(count)).toEqual([7, 20, 9, 10, 5, 6, 3]);
   });
+
+  it('a un mot en face de chaque mot de Ḥafṣ', () => {
+    const total = (r: 'hafs' | 'warsh') => SHORT_SURAHS.reduce((n, s) => n + versesOf(s.id, r).flat().length, 0);
+    expect(total('hafs') - total('warsh')).toBe(4); // la basmala d'al-Fātiḥa, non comptée comme verset
+  });
+
+  it.each([
+    ['1:1:1', 'bismi'], ['1:4:1', 'maliki'], ['1:6:1', 'ihdinā'], ['1:7:2', 'alladhīna'], ['112:4:4', 'kufuʾan'],
+    ['104:3:1', 'yaḥsibu'], ['111:4:2', 'ḥammālatu'], ['98:6:16', 'al-barīʾati'], ['95:4:3', 'alinsāna'],
+    ['93:4:5', 'alūlē'], ['113:1:1', 'qula'], ['113:1:2', '(a)ʿūdhu'], ['98:1:11', 'tātiyahumu'], ['107:1:1', 'arāyta'],
+    ['95:6:6', 'falahumū'], ['93:11:4', 'faḥaddith'], ['94:5:4', 'yusran'], ['97:2:2', 'adrēka'], ['93:7:2', 'ḍāllan'],
+    ['104:2:3', 'mālan'], ['93:2:1', 'wallayli'], ['112:1:3', 'allāhu'], ['1:2:2', 'lillāhi'],
+  ])('%s se lit %s', (ref, sound) => expect(wordIn(ref, 'warsh').sound).toBe(sound));
 });
 
 describe('règles de tajwīd', () => {

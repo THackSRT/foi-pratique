@@ -3,6 +3,7 @@ import { Card, PageHeader } from '../../shared/ui';
 import { BackupCard } from '../backup/BackupCard';
 import { HijriOffsetField } from '../hijri/HijriOffsetField';
 import { InstallCard } from '../install/InstallCard';
+import { RiwayaCard } from '../reading/RiwayaCard';
 import { ThemeCard } from '../theme/ThemeCard';
 
 export function SettingsPage() {
@@ -18,6 +19,8 @@ export function SettingsPage() {
       </Card>
 
       <ThemeCard />
+
+      <RiwayaCard />
 
       <BackupCard />
 

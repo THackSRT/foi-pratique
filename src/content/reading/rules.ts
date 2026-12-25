@@ -1,4 +1,17 @@
+import type { Riwaya } from '../../domain/reading/riwaya';
 import type { RuleId } from '../../domain/reading/tajweed';
+
+/** Règles que seule la lecture de Warsh applique (ou qu'elle est seule à signaler ici). */
+export type WarshRuleId =
+  | 'naql'
+  | 'ibdal'
+  | 'hamza-adoucie'
+  | 'taqlil'
+  | 'silat-mim'
+  | 'madd-badal'
+  | 'ra-leger'
+  | 'lam-lourd';
+export type AnyRuleId = RuleId | WarshRuleId;
 
 /**
  * Règles de tajwīd pour la lecture de Ḥafṣ ʿan ʿĀṣim (voie d'ash-Shāṭibiyya pour les durées).
@@ -9,7 +22,7 @@ export interface TajweedRule {
   id: string;
   name: string;
   arabic: string;
-  group: 'nun' | 'mim' | 'lettres' | 'madd';
+  group: 'warsh' | 'nun' | 'mim' | 'lettres' | 'madd';
   when: string;
   how: string;
   letters?: string;
@@ -18,6 +31,7 @@ export interface TajweedRule {
 }
 
 export const RULE_GROUPS: { id: TajweedRule['group']; title: string; intro: string }[] = [
+  { id: 'warsh', title: 'Ce qui distingue Warsh', intro: 'Les règles à apprendre en premier si tu viens de Ḥafṣ.' },
   { id: 'nun', title: 'Nūn sans voyelle et tanwīn', intro: 'Quatre règles, selon la lettre qui suit.' },
   { id: 'mim', title: 'Mīm sans voyelle', intro: 'Trois règles, selon la lettre qui suit.' },
   { id: 'lettres', title: 'Lettres particulières', intro: 'Nasalisation, rebond, lettres lourdes et article.' },
@@ -44,9 +58,46 @@ const RULES_BY_ID: Record<RuleId, Omit<TajweedRule, 'id'>> = {
   'madd-arid': { name: 'Madd ʿāriḍ li-s-sukūn', arabic: 'مد عارض للسكون', group: 'madd', when: 'Tu t’arrêtes sur un mot dont l’avant-dernier son est une voyelle longue.', how: 'Prolonge deux, quatre ou six temps, et garde la même durée pendant toute ta récitation.', examples: ['1:2:4-4', '114:1:4-4'] },
 };
 
-export const RULES: TajweedRule[] = [
+const HAFS_RULES: TajweedRule[] = [
   ...(Object.entries(RULES_BY_ID) as [RuleId, Omit<TajweedRule, 'id'>][]).map(([id, r]) => ({ id, ...r })),
   { id: 'tafkhim', name: 'Lettres lourdes (tafkhīm)', arabic: 'تفخيم', group: 'lettres', letters: 'خ ص ض غ ط ق ظ', when: 'Tu lis l’une de ces sept lettres.', how: 'L’arrière de la langue monte et la bouche se remplit. Les autres lettres restent légères, sauf le rāʾ, l’alif et le lām du nom d’Allah, qui varient.', examples: ['1:6:2-2', '113:1:4-4'] },
 ];
 
-export const ruleOf = (id: string): TajweedRule | undefined => RULES.find((r) => r.id === id);
+/**
+ * Warsh par la voie d'al-Azraq (ash-Shāṭibiyya). Ici les exemples donnent la place du mot
+ * dans le compte de versets de Warsh. Les listes de mots où deux lectures sont transmises
+ * ne sont pas détaillées : l'application ne signale que les cas nets.
+ */
+const WARSH_CHANGES: Record<string, Partial<TajweedRule>> = {
+  izhar: { letters: 'ه ع ح غ خ', when: 'Le « n » est suivi de l’une de ces lettres de la gorge. Devant une hamza au mot suivant, Warsh applique le naql.', examples: ['96:2:3-4', '106:5:2-3'] },
+  'idgham-ghunna': { examples: ['99:8:1-2', '111:5:3-5'] },
+  'izhar-shafawi': { when: 'Le mīm sans voyelle est suivi d’une autre lettre que mīm et bāʾ. Devant une hamza, le mīm du pluriel s’allonge (voir ṣilat al-mīm).', examples: ['1:7:3-4', '105:1:1-2'] },
+  ghunna: { examples: ['103:1:2-2', '114:1:4-4', '95:5:1-1'] },
+  'lam-solaire': { examples: ['1:3:3-3', '1:5:2-2'] },
+  'lam-lunaire': { letters: 'ب ج ح خ ع غ ف ق ك م ه و ي', when: 'L’article « al- » précède une lettre lunaire. Devant une hamza, Warsh applique le naql.', examples: ['1:1:1-1', '97:5:5-5'] },
+  'nom-allah': { examples: ['112:1:2-3', '1:1:2-2'] },
+  'madd-muttasil': { how: 'Prolonge six temps. C’est obligatoire.' },
+  'madd-munfasil': { how: 'Prolonge six temps, comme le muttaṣil. Si tu t’arrêtes sur le premier mot, reviens à deux temps.' },
+  'madd-lazim': { examples: ['1:7:5-5', '93:7:2-2'] },
+  'madd-arid': { examples: ['1:1:4-4', '114:1:4-4'] },
+  tafkhim: { how: 'L’arrière de la langue monte et la bouche se remplit. Les autres lettres restent légères, sauf le rāʾ, l’alif et le lām, qui varient.', examples: ['1:5:2-2', '113:1:4-4'] },
+};
+
+const WARSH_ONLY: Record<WarshRuleId, Omit<TajweedRule, 'id'>> = {
+  naql: { name: 'Naql', arabic: 'نقل', group: 'warsh', when: 'Une consonne sans voyelle ou un tanwīn finit un mot, et une hamza commence le suivant. L’article « al- » compte comme un mot à part.', how: 'La hamza tombe et donne sa voyelle à la consonne d’avant : « qul aʿūdhu » se lit « qulaʿūdhu ». Une voyelle longue ou le mīm du pluriel ne sont pas concernés.', examples: ['113:1:1-2', '112:4:4-5', '96:3:3-3'] },
+  taqlil: { name: 'Taqlīl', arabic: 'تقليل', group: 'warsh', when: 'Un « a » long porte un gros point au-dessous, souvent dans un mot finissant par ى ou devant un rāʾ avec kasra.', how: 'Le son s’incline un peu vers « i », en restant plus proche de « ā ». Cela s’apprend à l’oreille. L’application l’écrit « ē ».', examples: ['93:2:3-3', '97:2:2-2', '98:6:9-9'] },
+  'silat-mim': { name: 'Ṣilat al-mīm', arabic: 'صلة ميم الجمع', group: 'warsh', when: 'Le mīm du pluriel (hum, kum, antum) est suivi d’une hamza.', how: 'Ajoute un « ou » long après le mīm et tiens-le six temps.', examples: ['95:6:6-7'] },
+  'madd-badal': { name: 'Madd badal', arabic: 'مد البدل', group: 'warsh', when: 'La hamza vient avant la voyelle longue, comme dans « āmanū ». La règle vaut aussi quand la hamza est tombée par naql.', how: 'Deux, quatre ou six temps, au choix. Garde la même durée pendant toute ta récitation.', examples: ['106:5:1-1', '98:7:3-3'] },
+  'ra-leger': { name: 'Rāʾ léger', arabic: 'ترقيق الراء', group: 'warsh', when: 'Un rāʾ avec « a » ou « ou » suit, dans le même mot, un « i » ou un yāʾ sans voyelle.', how: 'Prononce-le léger, alors que Ḥafṣ le lit lourd. Une lettre lourde plus loin dans le mot l’en empêche, comme dans « ṣirāṭ ».', examples: ['98:7:8-8', '109:1:3-3'] },
+  'lam-lourd': { name: 'Lām lourd', arabic: 'تغليظ اللام', group: 'warsh', letters: 'ص ط ظ', when: 'Un lām avec « a » suit ṣād, ṭāʾ ou ẓāʾ, eux-mêmes avec « a » ou sans voyelle.', how: 'Prononce le lām lourd, la bouche pleine, comme dans « Allāh » après « a ».', examples: ['98:5:11-11', '107:5:4-4'] },
+  ibdal: { name: 'Ibdāl', arabic: 'إبدال', group: 'warsh', when: 'Une hamza sans voyelle est la première lettre de la racine du mot.', how: 'Elle est remplacée par une voyelle longue de deux temps : « taʾtiyahum » se lit « tātiyahum ».', examples: ['98:1:11-11', '105:5:3-3'] },
+  'hamza-adoucie': { name: 'La deuxième hamza de « araʾayta »', arabic: 'أرأيت', group: 'warsh', when: 'Tu lis « araʾayta ».', how: 'Deux façons sont transmises : adoucir la deuxième hamza (tashīl), ou la remplacer par un « ā » tenu six temps, ce que note le muṣḥaf.', examples: ['107:1:1-1'] },
+};
+
+const WARSH_RULES: TajweedRule[] = [
+  ...(Object.entries(WARSH_ONLY) as [WarshRuleId, Omit<TajweedRule, 'id'>][]).map(([id, r]) => ({ id, ...r })),
+  ...HAFS_RULES.map((r) => ({ ...r, ...WARSH_CHANGES[r.id] })),
+];
+
+export const rulesFor = (riwaya: Riwaya): TajweedRule[] => (riwaya === 'warsh' ? WARSH_RULES : HAFS_RULES);
+export const ruleOf = (id: string, riwaya: Riwaya): TajweedRule | undefined => rulesFor(riwaya).find((r) => r.id === id);

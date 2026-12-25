@@ -8,14 +8,14 @@ import './reading.css';
 
 /** Révision espacée : on lit la carte, on vérifie, on dit si on savait. */
 export function ReviewPage() {
-  const { state, due, rate } = useReading();
+  const { state, riwaya, due, rate } = useReading();
   // La séance est figée au départ : noter une carte la retire des échéances.
   const [session, setSession] = useState<string[]>(() => due.slice(0, SESSION_SIZE));
   const [index, setIndex] = useState(0);
   const [known, setKnown] = useState(0);
   const [open, setOpen] = useState(false);
 
-  const card = session[index] ? cardOf(session[index]) : null;
+  const card = session[index] ? cardOf(session[index], riwaya) : null;
   const total = Object.keys(state.cards).length;
 
   const answer = (ok: boolean) => {

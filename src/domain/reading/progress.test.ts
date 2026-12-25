@@ -22,6 +22,12 @@ describe('progression en lecture', () => {
     expect(on.surahs).toEqual({ 112: '2026-12-22' });
     expect(toggleSurah(on, 112, '2026-12-23').surahs).toEqual({});
   });
+  it('compte les sourates à part pour chaque lecture et retient la lecture choisie', () => {
+    const both = toggleSurah({ ...toggleSurah(s, 112, '2026-12-22'), riwaya: 'warsh' }, 112, '2026-12-23');
+    expect(both.surahs).toEqual({ 112: '2026-12-22', w112: '2026-12-23' });
+    expect(loadReading(both).riwaya).toBe('warsh');
+    expect(loadReading({ riwaya: 'autre' }).riwaya).toBe('hafs');
+  });
   it('relit l’état et écarte ce qui est abîmé', () => {
     expect(loadReading(JSON.parse(JSON.stringify(s)))).toEqual(s);
     expect(loadReading({ lessons: { l1: 3 }, cards: { x: { box: 'a' } }, surahs: [] })).toEqual(EMPTY_READING);

@@ -1,7 +1,10 @@
+import type { Riwaya } from '../../domain/reading/riwaya';
+
 /**
  * Leçons de lecture, de la première lettre à l'arrêt en fin de verset.
  * Chaque mot d'exercice est désigné par sa place dans le Coran (« sourate:verset:mot ») :
- * son texte vient de `shortSurahs.json`, il n'est jamais recopié à la main.
+ * son texte vient de `surahText.ts`, il n'est jamais recopié à la main. La place est celle de
+ * Ḥafṣ, même pour Warsh : la correspondance est faite par `wordAt`.
  */
 export interface LessonSign {
   id: string;
@@ -31,7 +34,8 @@ export const PARTS: { id: Lesson['part']; title: string }[] = [
   { id: 'mots', title: '3. Lire les mots du Coran' },
 ];
 
-export const LESSONS: Lesson[] = [
+/** Leçons telles que Ḥafṣ les demande ; Warsh en adapte certaines plus bas. */
+const HAFS_LESSONS: Lesson[] = [
   { id: 'l1', part: 'lettres', title: 'Alif, bāʾ, tāʾ, thāʾ', letters: ['ا', 'ب', 'ت', 'ث'], intro: 'L’arabe se lit de droite à gauche. Les trois dernières lettres ont le même corps : seuls les points changent. Un point dessous : b. Deux dessus : t. Trois dessus : th.' },
   { id: 'l2', part: 'lettres', title: 'Jīm, ḥāʾ, khāʾ', letters: ['ج', 'ح', 'خ'], intro: 'Même corps encore : un point à l’intérieur pour j, aucun pour ḥ, un point dessus pour kh.' },
   { id: 'l3', part: 'lettres', title: 'Dāl, dhāl, rāʾ, zāy', letters: ['د', 'ذ', 'ر', 'ز'], intro: 'Quatre lettres qui ne s’attachent jamais à la suivante. Dāl et dhāl forment un angle posé sur la ligne ; rāʾ et zāy descendent dessous.' },
@@ -152,3 +156,71 @@ export const LESSONS: Lesson[] = [
     tip: 'Tu peux maintenant passer aux sourates : commence par al-Ikhlāṣ, al-Falaq et an-Nās.',
   },
 ];
+
+/** Ce qui change quand on apprend avec le muṣḥaf de Warsh. */
+const WARSH_CHANGES: Record<string, Partial<Lesson>> = {
+  l6: {
+    intro: 'Attention, le muṣḥaf de Warsh place les points autrement : fāʾ a son point dessous et qāf un seul point dessus. En fin de mot, les deux n’ont pas de point. Ne confonds pas qāf, lourd et au fond, avec kāf, léger.',
+  },
+  l7: {
+    intro: 'Les dernières lettres. Dans le muṣḥaf de Warsh, nūn et yāʾ perdent leurs points en fin de mot. La hamza est une lettre à part entière : elle s’écrit seule ou portée par un alif, un wāw ou un yāʾ.',
+  },
+  fatha: { words: ['96:1:5', '104:2:2', '105:1:4', '113:5:5', '111:2:6', '113:3:5'] },
+  longues: {
+    signs: [
+      { id: 'long-a', arabic: 'بَا', name: 'Alif de prolongation', sound: 'bā', note: 'Fatḥa puis alif.' },
+      { id: 'long-i', arabic: 'بِے', name: 'Yāʾ de prolongation', sound: 'bī', note: 'Kasra puis yāʾ. En fin de mot, il s’écrit souvent couché vers l’arrière.' },
+      { id: 'long-u', arabic: 'بُو', name: 'Wāw de prolongation', sound: 'bū', note: 'Ḍamma puis wāw.' },
+    ],
+    words: ['96:11:3', '99:3:1', '111:1:3', '101:4:2', '95:2:2', '107:5:5'],
+  },
+  sukun: {
+    intro: 'Le sukūn dit que la lettre n’a pas de voyelle : on la joint à la précédente. Dans le muṣḥaf de Warsh, c’est un petit cercle. Avec wāw ou yāʾ après un « a », on obtient « aw » et « ay ».',
+    signs: [
+      { id: 'sukun', arabic: 'أَبْ', name: 'Sukūn', sound: 'ab', note: 'La lettre se prononce sans voyelle.' },
+      { id: 'aw', arabic: 'أَوْ', name: 'Wāw après « a »', sound: 'aw', note: 'Ne dis pas « ô ».' },
+      { id: 'ay', arabic: 'أَيْ', name: 'Yāʾ après « a »', sound: 'ay', note: 'Ne dis pas « é ».' },
+    ],
+  },
+  petites: { words: ['1:7:1', '107:2:1', '114:3:1', '109:3:3', '97:1:2', '100:4:2', '99:7:6'] },
+  hamza: {
+    intro: 'La hamza change de support (أ إ ؤ ئ ء) mais pas de son. Warsh la fait souvent tomber : tu le verras dans une leçon à part. Le tāʾ marbūṭa (ة), toujours en fin de mot, se lit « t » en liaison et « h » à l’arrêt.',
+    words: ['108:3:2', '110:2:1', '97:4:5', '99:5:1', '97:1:4', '93:11:2'],
+  },
+  article: {
+    intro: 'Un alif marqué d’un gros point est un alif de liaison : il se prononce seulement si tu commences par ce mot. Le point dit comment commencer : au-dessus, « a » ; au-dessous, « i ». Le petit trait attaché à l’alif rappelle la voyelle du mot d’avant. L’article garde son « l » devant les lettres lunaires (al-qamar) et le perd devant les lettres solaires, qui se doublent (ash-shams).',
+    signs: [
+      { id: 'wasl', arabic: 'ࡰ۬', name: 'Hamzat al-waṣl', sound: 'a', note: 'Point au-dessus : commence par « a ». Muet en liaison.' },
+      { id: 'wasl-i', arabic: 'ࡴٜ', name: 'Hamzat al-waṣl', sound: 'i', note: 'Point au-dessous : commence par « i ». Muet en liaison.' },
+      { id: 'al-lunaire', arabic: 'ࡰ۬لْ', name: 'Article devant une lettre lunaire', sound: 'al-', note: 'Le lām porte un sukūn : on l’entend.' },
+      { id: 'al-solaire', arabic: 'ࡰ۬لنَّ', name: 'Article devant une lettre solaire', sound: 'an-na', note: 'Le lām n’a aucun signe : on ne l’entend pas.' },
+    ],
+  },
+  mushaf: {
+    signs: [
+      { id: 'muet', arabic: 'واْ', name: 'Alif muet', sound: 'muet', note: 'Un alif qui porte un petit cercle ne se lit pas.' },
+      { id: 'maddah', arabic: 'مَآ', name: 'Signe du madd', sound: 'mā…', note: 'Prolonge au-delà de deux temps : voir les règles de madd dans Tajwīd.' },
+      { id: 'petit-mim', arabic: 'مِنۢ', name: 'Petit mīm', sound: 'mim', note: 'Le « n » devient « m » devant un bāʾ.' },
+    ],
+  },
+};
+
+/** Leçon propre à Warsh, placée juste avant l'arrêt en fin de verset. */
+const WARSH_ONLY: Lesson = {
+  id: 'warsh', part: 'mots', title: 'Les signes propres à Warsh',
+  intro: 'Trois habitudes font reconnaître Warsh à l’oreille : la hamza tombe après une consonne sans voyelle (naql), certains « a » longs s’inclinent vers « i » (taqlīl), et le « -hum » s’allonge devant une hamza.',
+  signs: [
+    { id: 'naql-article', arabic: 'ࡰ۬لَا', name: 'Naql après l’article', sound: 'ala', note: 'La hamza a disparu et donné sa voyelle au lām : al-arḍ se lit « alarḍ ».' },
+    { id: 'naql-mot', arabic: 'ࡰ', name: 'Alif sans point', sound: 'a', note: 'Hamza tombée : sa voyelle passe au mot d’avant, « qul aʿūdhu » se lit « qulaʿūdhu ».' },
+    { id: 'taqlil', arabic: 'حٜىٰ', name: 'Taqlīl', sound: 'ḥē', note: 'Un gros point dessous : un son entre « ā » et « ī », plus proche de « ā ». L’application l’écrit « ē ».' },
+    { id: 'silat-mim', arabic: 'هُمُۥٓ', name: 'Mīm allongé', sound: 'humū', note: 'Devant une hamza, « hum » se lit « humū », tenu six temps.' },
+  ],
+  words: ['99:1:3', '95:4:3', '96:3:3', '113:1:2', '93:2:3', '93:1:1', '97:2:2', '98:6:9', '95:6:6'],
+};
+
+const WARSH_LESSONS: Lesson[] = HAFS_LESSONS.flatMap((l) => {
+  const lesson = { ...l, ...WARSH_CHANGES[l.id] };
+  return l.id === 'arret' ? [WARSH_ONLY, lesson] : [lesson];
+});
+
+export const lessonsFor = (riwaya: Riwaya): Lesson[] => (riwaya === 'warsh' ? WARSH_LESSONS : HAFS_LESSONS);

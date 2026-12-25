@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { formsOf, type ArabicLetter } from '../../content/reading/letters';
 import { wordAt } from '../../content/reading/surahText';
-import { transliterate } from '../../domain/reading/transliterate';
+import { useReading } from './useReading';
 
 /** Une lettre, sa prononciation et ses formes. */
 export function LetterCard({ letter }: { letter: ArabicLetter }) {
@@ -34,16 +34,16 @@ export function LetterCard({ letter }: { letter: ArabicLetter }) {
 /** Mot à déchiffrer : la prononciation reste cachée tant qu'on ne touche pas le mot. */
 export function WordButton({ wordRef, answer }: { wordRef: string; answer?: string }) {
   const [open, setOpen] = useState(false);
-  const word = wordAt(wordRef);
-  const [s, v] = wordRef.split(':');
+  const { riwaya } = useReading();
+  const word = wordAt(wordRef, riwaya);
   return (
     <button type="button" className="word" aria-expanded={open} onClick={() => setOpen(!open)}>
       <span className="word__arabic" lang="ar" dir="rtl">
-        {word}
+        {word.text}
       </span>
-      <span className="word__sound">{open ? (answer ?? transliterate(word)) : 'Voir'}</span>
+      <span className="word__sound" dir="ltr">{open ? (answer ?? word.sound) : 'Voir'}</span>
       <small className="muted">
-        {s}:{v}
+        {word.place}
       </small>
     </button>
   );
